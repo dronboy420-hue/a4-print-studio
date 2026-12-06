@@ -1,15 +1,1 @@
-{
-  "name": "A4 Print Studio",
-  "short_name": "Print Studio",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/337/337946.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
-}
+
