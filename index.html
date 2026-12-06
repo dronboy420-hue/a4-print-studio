@@ -2,36 +2,48 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A4 Print Studio</title>
-
-<!-- ✅ APP ICON - তোমার ৩ নাম্বার নিয়ন প্রিন্টার আইকন - icon-192.jpg / icon-512.jpg -->
-<link rel="icon" type="image/jpeg" href="icon-192.jpg">
-<link rel="apple-touch-icon" href="icon-192.jpg">
-<link rel="shortcut icon" href="icon-192.jpg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="A4 Print">
-
 <style>
-* { box-sizing: border-box; font-family: sans-serif; }
-body { margin: 0; background: #000; color: #fff; padding-bottom: 70px; }
-.top { background: #0f2a4a; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
-.top h1 { margin: 0; font-size: 30px; font-style: italic; }
-.topIcons { display: flex; gap: 12px; }
-.topIcons span { background: #132f52; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
-.printerCard { background: #1a1a1a; margin: 16px; border-radius: 20px; padding: 14px; display: flex; align-items: center; gap: 14px; }
-.printerIcon { width: 90px; height: 90px; background: #111; border-radius: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-.printerIcon img { width: 100%; height: 100%; object-fit: cover; }
-.printerCard b { font-size: 24px; font-style: italic; }
-.printerCard small { color: #aaa; font-size: 16px; display: block; margin-top: 2px; }
-.freeBadge { display: inline-block; background: #123322; color: #22c55e; padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 14px; margin-top: 6px; }
-.upBtn { margin-left: auto; background: #2a2a2a; border: 0; border-radius: 12px; width: 48px; height: 48px; font-size: 20px; color: #fff; }
-.findBtn { display: flex; justify-content: center; }
-.findBtn span { background: #1a1a1a; padding: 9px 20px; border-radius: 20px; color: #888; font-size: 15px; }
-.dots { text-align: center; color: #444; font-size: 14px; margin: 12px 0; }
-.dots b { color: #6a7cff; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 16px; }
-.gCard { background: #1a1a1a; border-radius: 20px; padding
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#000;color:#fff;padding:16px}
+h1{font-size:28px;margin:10px 0}
+h1 span{color:#00ffcc}
+p{color:#aaa;margin-bottom:20px}
+.card{background:#111;border:1px solid #222;border-radius:16px;padding:20px;margin-bottom:14px}
+.card h2{font-size:20px;margin-bottom:6px}
+.card p{font-size:14px}
+.btn{display:block;text-align:center;background:#00ffcc;color:#000;font-weight:bold;padding:14px;border-radius:12px;margin-top:12px;text-decoration:none}
+.btn2{background:#fff}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>A4 Print <span>Studio</span></h1>
+<p>Document & Photo Print - A4 Size</p>
+
+<div class="card">
+<h2>📄 Document Print</h2>
+<p>PDF / Document - A4 - Black & White / Color</p>
+<input type="file" accept=".pdf,.doc,.docx">
+<select><option>Black & White - 2 Taka</option><option>Color - 10 Taka</option></select>
+<a class="btn" href="#" onclick="alert('Order Received!');return false;">Order Now</a>
+</div>
+
+<div class="card">
+<h2>🖼️ Photo Print</h2>
+<p>4R / A4 Photo Print - Glossy / Matte</p>
+<input type="file" accept="image/*">
+<select><option>4R - 15 Taka</option><option>A4 - 40 Taka</option></select>
+<a class="btn btn2" href="#" onclick="alert('Photo Order Received!');return false;">Order Photo</a>
+</div>
+
+<div class="card">
+<h2>📞 Contact</h2>
+<p>WhatsApp / Call করে অর্ডার করুন</p>
+<a class="btn" href="https://wa.me/8800000000000">WhatsApp Order</a>
+</div>
+</body>
+</html>
