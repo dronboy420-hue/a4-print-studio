@@ -3,21 +3,21 @@
   "short_name": "Print Studio",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0a0e1a",
-  "theme_color": "#0a0e1a",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "description": "Brother DCP-T430W Print Studio",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2309/2309201.png",
+      "src": "IMG-20261206-WA2315.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2309/2309201.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "IMG-20261206-WA2315.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }
