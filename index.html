@@ -1,93 +1,146 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A4 Print Studio - 
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A4 Print Studio</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f172a;color:#fff;padding:14px;padding-bottom:30px}
-.top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:22px;font-weight:900}.logo span{color:#22c55e}
-#install{background:#22c55e;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:800}
-.search{background:#1e293b;padding:13px;border-radius:14px;margin:14px 0;color:#94a3b8}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#1e293b;border-radius:18px;padding:16px;min-height:130px;cursor:pointer}
-.card b{font-size:16px}.card p{font-size:12px;color:#94a3b8;margin:6px 0 0;line-height:1.5}
-.big{grid-column:span 2;background:linear-gradient(135deg,#2563eb,#16a34a);min-height:150px}
-.white{background:#fff;color:#111;border-radius:18px;padding:14px;margin-top:14px}
-.white h3{margin:0 0 8px}.white p{font-size:13px;color:#555}
-button{padding:11px 14px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:700}
-.primary{background:#2563eb;color:#fff;border:0;width:100%;padding:14px;font-size:15px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
-#paper{position:relative;width:100%;aspect-ratio:210/297;background:#fff;overflow:hidden;box-shadow:0 2px 10px #0002}
-.obj{position:absolute;touch-action:none}.obj img{width:100%;height:100%;object-fit:cover}
-.hidden{display:none}
-.back{color:#fff;background:#334155;border:0}
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#0f172a;color:#fff;padding:10px;padding-bottom:20px}
+h1{text-align:center;font-size:20px;margin:6px 0 2px}
+p.sub{text-align:center;color:#94a3b8;margin:0 0 12px;font-size:12px}
+.card{background:#1e293b;border-radius:16px;padding:12px;margin-bottom:10px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
+.green{background:#16a34a;color:#fff}
+.blue{background:#2563eb;color:#fff;margin-top:8px}
+.red{background:#ef4444;color:#fff;margin-top:8px}
+#info{text-align:center;background:#0f172a;border:1px solid #334155;padding:10px;border-radius:12px;font-size:15px;font-weight:800;margin-bottom:10px}
+#info span{color:#4ade80}
+#wrap{background:#334155;padding:10px;border-radius:16px}
+#A4{position:relative;width:100%;aspect-ratio:210/297;background:#fff;overflow:hidden;touch-action:none;box-shadow:0 4px 20px #0008}
+.item{position:absolute;touch-action:none;border:2px solid #2563eb}
+.item img{width:100%;height:100%;display:block;pointer-events:none;object-fit:fill}
+.item .handle{position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;background:#2563eb;border:3px solid #fff;border-radius:50%;cursor:nwse-resize;z-index:10}
+.item .del{position:absolute;left:-10px;top:-10px;width:24px;height:24px;background:#ef4444;color:#fff;border-radius:50%;text-align:center;line-height:22px;font-size:16px;z-index:10}
+.item .sizeTag{position:absolute;left:0;top:-22px;background:#2563eb;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.hint{color:#94a3b8;font-size:12px;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
-<div id="home">
-<div class="top"><div class="logo">A4 <span>Print Studio</span></div><button id="install">⬇ Install App</button></div>
-<div class="search">🔍 Search print, scan, document...</div>
-<div class="grid">
-<div class="card big" onclick="show('photo')"><div style="font-size:32px">🖼️</div><b>Photo Print</b><p>A4 পেপারে ছবি সাজিয়ে প্রিন্ট করো, সাইজ ঠিক করো</p></div>
-<div class="card" onclick="show('doc')"><div style="font-size:28px">📄</div><b>Document Print</b><p>PDF / লেখা / ডকুমেন্ট প্রিন্ট</p></div>
-<div class="card" onclick="show('scan')"><div style="font-size:28px">📷</div><b>Scan</b><p>ক্যামেরা দিয়ে স্ক্যান করে PDF বানাও</p></div>
-<div class="card" onclick="show('photo')"><div style="font-size:28px">🪪</div><b>Passport / ID</b><p>পাসপোর্ট, স্ট্যাম্প সাইজ ছবি</p></div>
-<div class="card" onclick="show('photo')"><div style="font-size:28px">🎨</div><b>Photo Studio</b><p>ছবি ক্রপ, টেক্সট যোগ করো</p></div>
-</div>
-<div class="white"><h3>⭐ আজকের অফার</h3><p>৪ কপি ছবি প্রিন্টে ১ কপি ফ্রি! A4 ফটো প্রিন্ট এখন আরও সহজ।</p></div>
+<h1>📸 A4 Print Studio</h1>
+<p class="sub">ছবি / PDF A4 পেজে বসিয়ে প্রিন্ট করো</p>
+
+<div class="card">
+<label><b>1. গ্যালারি থেকে সিলেক্ট করো</b></label>
+<input type="file" id="fileInput" accept="image/*,.pdf" multiple style="width:100%;margin-top:8px;background:#fff;color:#000;padding:10px;border-radius:10px">
+<div class="hint">ছবি, PDF - সব আসবে। একসাথে অনেকগুলো দিতে পারবা।</div>
 </div>
 
-<div id="photo" class="hidden">
-<button class="back" onclick="show('home')">← Back</button>
-<h2>Photo Print</h2>
-<div class="white" style="color:#111">
-<label>ছবি নাও <input id="photos" type="file" accept="image/*" multiple></label>
-<label>কয়টা এক পেজে? <select id="grid"><option value="1">1 টা</option><option value="2" selected>2 টা</option><option value="4">4 টা</option><option value="6">6 টা</option></select></label>
-<div id="paper" style="margin-top:10px"></div>
-<button class="primary" style="margin-top:10px" onclick="window.print()">🖨️ Print / PDF Save</button>
-</div>
-</div>
+<div id="info">সিলেক্ট করো: <span id="curSize">- ইঞ্চি</span><br><small style="color:#94a3b8;font-weight:400">A4 = 8.27 x 11.69 ইঞ্চি</small></div>
 
-<div id="doc" class="hidden">
-<button class="back" onclick="show('home')">← Back</button>
-<h2>Document Print</h2>
-<div class="white" style="color:#111">
-<textarea id="docText" rows="8" placeholder="এখানে লেখা লিখো বা PDF এর জন্য টেক্সট দাও..."></textarea>
-<input type="file" id="docFile" accept=".pdf,.doc,.docx,.txt">
-<button class="primary" onclick="printDoc()">🖨️ Document Print</button>
-<div id="docPreview" style="margin-top:10px;font-size:14px;color:#333;white-space:pre-wrap"></div>
-</div>
-</div>
+<div id="wrap"><div id="A4"><div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে<br>কর্নার ধরে ছোট-বড় করো</div></div></div>
 
-<div id="scan" class="hidden">
-<button class="back" onclick="show('home')">← Back</button>
-<h2>Scan to PDF</h2>
-<div class="white" style="color:#111">
-<label>ক্যামেরা দিয়ে ছবি তোলো <input type="file" id="scanInput" accept="image/*" capture="environment"></label>
-<div id="scanPreview"></div>
-<button class="primary" onclick="window.print()">📄 Scan PDF Save</button>
-<p style="font-size:12px;color:#777">ক্যামেরা দিয়ে ডকুমেন্টের ছবি তুললেই এখানে আসবে, তারপর Print দিলে PDF হয়ে যাবে।</p>
-</div>
-</div>
+<button class="btn green" onclick="downloadPNG()">⬇️ Download PNG (A4)</button>
+<button class="btn blue" onclick="window.print()">🖨️ Print / PDF Save</button>
+<button class="btn red" onclick="clearAll()">🗑️ সব মুছো</button>
 
 <script>
-let deferred;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
-document.getElementById('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else{alert('Chrome Menu > Add to Home screen / Install app এ চাপ দাও')}};
-function show(id){['home','photo','doc','scan'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0)}
-const paper=document.getElementById('paper');
-let imgs=[];
-document.getElementById('photos').onchange=e=>{[...e.target.files].forEach(f=>{let r=new FileReader();r.onload=ev=>{imgs.push(ev.target.result);render()};r.readAsDataURL(f)})};
-document.getElementById('grid').onchange=render;
-function render(){let g=parseInt(document.getElementById('grid').value);paper.style.display='grid';paper.style.gap='6px';paper.style.padding='8px';paper.style.gridTemplateColumns=g===1?'1fr':'1fr 1fr';paper.innerHTML='';imgs.slice(-g).forEach(s=>{let im=document.createElement('img');im.src=s;paper.appendChild(im)})}
-document.getElementById('docText').oninput=e=>{document.getElementById('docPreview').innerText=e.target.value};
-function printDoc(){let t=document.getElementById('docText').value;if(!t) return alert('আগে লেখা লিখো');window.print()}
-document.getElementById('scanInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{document.getElementById('scanPreview').innerHTML=`<img src="${ev.target.result}" style="width:100%;border:1px solid #ddd;border-radius:10px">`};r.readAsDataURL(f)};
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+const A4=document.getElementById('A4');
+const curSize=document.getElementById('curSize');
+const A4_W_INCH=8.27, A4_H_INCH=11.69;
+let z=10, selected=null;
+
+document.getElementById('fileInput').onchange=async(e)=>{
+  for(let f of e.target.files){
+    if(f.type==='application/pdf'){ await addPDF(f); }
+    else { let r=new FileReader(); r.onload=ev=>addImage(ev.target.result); r.readAsDataURL(f); }
+  }
+};
+async function addPDF(file){
+  let buf=await file.arrayBuffer();
+  let pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  let page=await pdf.getPage(1);
+  let vp=page.getViewport({scale:2});
+  let c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
+  await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+  addImage(c.toDataURL('image/png'));
+}
+function addImage(src){
+  // পুরানো placeholder মুছো
+  if(A4.querySelector('div') && !A4.querySelector('.item')) A4.innerHTML='';
+  let d=document.createElement('div'); d.className='item';
+  d.style.left='10%'; d.style.top='10%'; d.style.width='80%'; d.style.height='40%'; d.style.zIndex=++z;
+  d.innerHTML=`<div class="sizeTag"></div><div class="del">×</div><img src="${src}"><div class="handle"></div>`;
+  A4.appendChild(d);
+  select(d); updateTag(d);
+  makeDraggable(d);
+}
+function select(d){
+  document.querySelectorAll('.item').forEach(x=>x.style.borderColor='#2563eb');
+  d.style.borderColor='#f59e0b'; selected=d; updateInfo(d);
+}
+function updateTag(d){
+  let wIn=(parseFloat(d.style.width)/100*A4_W_INCH).toFixed(2);
+  let hIn=(parseFloat(d.style.height)/100*A4_H_INCH).toFixed(2);
+  d.querySelector('.sizeTag').textContent=wIn+'\" x '+hIn+'\" ইঞ্চি';
+  return [wIn,hIn];
+}
+function updateInfo(d){ let s=updateTag(d); curSize.textContent=s[0]+' x '+s[1]+' ইঞ্চি'; }
+function makeDraggable(d){
+  let handle=d.querySelector('.handle'), del=d.querySelector('.del');
+  del.onclick=(e)=>{e.stopPropagation(); d.remove(); curSize.textContent='- ইঞ্চি';};
+  d.addEventListener('pointerdown',e=>{ select(d); });
+  // Move - ছবির মাঝখান ধরে সরানো
+  let sx,sy,sl,st,mode=false;
+  d.addEventListener('pointerdown',e=>{
+    if(e.target===handle) return;
+    mode=true; sx=e.clientX; sy=e.clientY; sl=parseFloat(d.style.left); st=parseFloat(d.style.top);
+    d.setPointerCapture(e.pointerId);
+  });
+  d.addEventListener('pointermove',e=>{
+    if(!mode) return;
+    let rect=A4.getBoundingClientRect();
+    let nl=sl+(e.clientX-sx)/rect.width*100;
+    let nt=st+(e.clientY-sy)/rect.height*100;
+    d.style.left=Math.max(0,Math.min(90,nl))+'%';
+    d.style.top=Math.max(0,Math.min(90,nt))+'%';
+  });
+  d.addEventListener('pointerup',()=>mode=false);
+  // Resize - কর্নার ধরে ছোট বড়
+  let rx,ry,rw,rh,rmode=false;
+  handle.addEventListener('pointerdown',e=>{
+    e.stopPropagation(); select(d); rmode=true; rx=e.clientX; ry=e.clientY; rw=parseFloat(d.style.width); rh=parseFloat(d.style.height);
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!rmode) return;
+    let rect=A4.getBoundingClientRect();
+    let nw=rw+(e.clientX-rx)/rect.width*100;
+    let nh=rh+(e.clientY-ry)/rect.height*100;
+    nw=Math.max(5,Math.min(100,nw)); nh=Math.max(5,Math.min(100,nh));
+    d.style.width=nw+'%'; d.style.height=nh+'%';
+    updateInfo(d);
+  });
+  handle.addEventListener('pointerup',()=>rmode=false);
+}
+function clearAll(){ A4.innerHTML='<div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে</div>'; curSize.textContent='- ইঞ্চি'; }
+function downloadPNG(){
+  if(!document.querySelector('.item')){alert('আগে ছবি দাও ভাই');return;}
+  // প্রিন্টের জন্য হাই রেজোলিউশন ক্যানভাস
+  let c=document.createElement('canvas'); c.width=1240; c.height=1754;
+  let ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  document.querySelectorAll('.item').forEach(it=>{
+    let img=it.querySelector('img');
+    let x=parseFloat(it.style.left)/100*c.width, y=parseFloat(it.style.top)/100*c.height;
+    let w=parseFloat(it.style.width)/100*c.width, h=parseFloat(it.style.height)/100*c.height;
+    ctx.drawImage(img,x,y,w,h);
+  });
+  let a=document.createElement('a'); a.download='A4-Print.png'; a.href=c.toDataURL('image/png'); a.click();
+}
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
