@@ -1,106 +1,66 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#2457d6">
 <title>A4 Print Studio</title>
-<link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#172033;background:#f2f5fb}
-*{box-sizing:border-box}body{margin:0}.app{max-width:760px;margin:auto;min-height:100vh;padding:14px}
-header{background:#2457d6;color:#fff;padding:18px;border-radius:18px;margin-bottom:12px}
-h1{font-size:21px;margin:0 0 5px}.sub{font-size:13px;opacity:.9}
-.panel{background:#fff;border-radius:16px;padding:13px;margin:10px 0;box-shadow:0 2px 12px #16264a10}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-button,.filebtn,select,input{font:inherit}button,.filebtn{border:0;border-radius:12px;padding:12px;background:#eaf0ff;color:#183b9c;font-weight:650;text-align:center;cursor:pointer}
-.primary{background:#2457d6;color:white}.danger{background:#fff0f0;color:#a32626}
-input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-select{padding:10px;border:1px solid #d7deeb;border-radius:10px;background:white}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f2f5fb;color:#172033;padding:14px}
+header{text-align:center}h1{font-size:22px;margin:0}.sub{font-size:13px;color:#666}
+.panel{background:#fff;border-radius:14px;padding:12px;margin-top:12px;box-shadow:0 2px 12px #0001}
+button{padding:10px 12px;border-radius:10px;border:1px solid #ddd;background:#fff;font-weight:700}
+.primary{background:#2457d6;color:#fff;border:0}.danger{background:#ff1f00;color:#fff;border:0}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.toolbar button{flex:1;min-width:65px}
-.paperwrap{overflow:auto;background:#e8edf6;border-radius:14px;padding:12px}
-#paper{position:relative;background:white;margin:auto;width:min(100%,430px);aspect-ratio:210/297;box-shadow:0 2px 12px #15234422;overflow:hidden;touch-action:pan-y}
-#empty{position:absolute;inset:0;display:grid;place-items:center;color:#a4adbd;font-size:14px;pointer-events:none}
-.obj{position:absolute;touch-action:none;user-select:none;outline:1px dashed transparent}
-.obj.selected{outline:1.5px dashed #1672e8}
-.obj img{width:100%;height:100%;object-fit:fill;pointer-events:none}
-.obj .txt{width:100%;height:100%;overflow:hidden;color:#111;white-space:pre-wrap;overflow-wrap:anywhere;outline:none}
-.handle{position:absolute;right:-9px;bottom:-9px;width:19px;height:19px;border-radius:50%;background:#1672e8;border:2px solid white;touch-action:none}
-.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#536078;flex:1;min-width:90px}
-.field input{width:100%;padding:9px;border:1px solid #d7deeb;border-radius:9px;color:#172033;background:white}
+#paperwrap{overflow:auto;background:#e8eef6;border-radius:14px;padding:12px}
+#paper{position:relative;width:100%;max-width:430px;aspect-ratio:210/297;background:#fff;margin:auto;box-shadow:0 2px 12px #0002;overflow:hidden}
+.obj{position:absolute;touch-action:none}.obj.selected{outline:1.5px dashed #1672e8}
+.obj img{width:100%;height:100%;object-fit:cover;display:block}
+.obj .txt{width:100%;height:100%;overflow:hidden;white-space:pre-wrap;outline:none}
+.obj .handle{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#1672e8;border-radius:50%;border:2px solid #fff}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.field input,.field select{padding:9px;border-radius:9px;border:1px solid #ddd}
 .note{font-size:12px;color:#66738a;line-height:1.5}
-@media print{
- @page{size:A4;margin:0}
- body{background:white}
- body *{visibility:hidden!important}
- #paper,#paper *{visibility:visible!important}
- #paper{position:absolute!important;left:0!important;top:0!important;width:210mm!important;height:297mm!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;box-shadow:none!important;overflow:hidden!important}
- #paper .selected{outline:none!important}
- #paper .handle,#empty{display:none!important}
-}
+@media print{body *{visibility:hidden}#paper,#paper *{visibility:visible}#paper{position:absolute;left:0;top:0;width:210mm;height:297mm;max-width:none}}
 </style>
 </head>
 <body>
-<div class="app">
-<header><h1> A4 Print Studio</h1><div class="sub">ছবি ও লেখা সাজিয়ে সহজে A4 প্রিন্ট করুন</div></header>
-<section class="panel">
- <div class="actions">
-  <label class="filebtn primary">📷 গ্যালারি থেকে ছবি<input id="photos" type="file" accept="image/*" multiple></label>
-  <button id="addText">＋ লেখা যোগ</button>
- </div>
- <div class="toolbar" style="margin-top:10px">
-  <label class="note">পেজের ধরন<br><select id="orientation"><option value="portrait">A4 লম্বা</option><option value="landscape">A4 আড়াআড়ি</option></select></label>
-  <button id="undoSelect">নির্বাচন বাতিল</button>
-  <button id="clear" class="danger">সব মুছুন</button>
- </div>
-</section>
-<section class="panel">
- <b style="font-size:14px">নির্বাচিত ছবির সাইজ</b>
- <div class="toolbar" style="margin-top:8px">
-  <button id="minus">− ছোট</button><button id="plus">＋ বড়</button><button id="duplicate">কপি</button><button id="remove" class="danger">ডিলিট</button>
- </div>
- <div class="toolbar" style="margin-top:10px">
-  <label class="field">প্রস্থ (মিমি)<input id="width" type="number" min="1" max="297" value="40"></label>
-  <label class="field">উচ্চতা (মিমি)<input id="height" type="number" min="1" max="297" value="30"></label>
-  <button id="applySize" style="align-self:end">সাইজ ঠিক</button>
- </div>
- <div id="status" class="note" style="margin-top:8px">প্রথমে গ্যালারি থেকে ছবি যোগ করুন। ছবিতে ট্যাপ করে নির্বাচন করুন, টেনে সরান। নীল কোণ ধরে সাইজ বদলান।</div>
-</section>
-<section class="panel">
- <div class="paperwrap"><div id="paper"><div id="empty">A4 পেজ — এখানে ছবি বসবে</div></div></div>
-</section>
-<button id="print" class="primary" style="width:100%;padding:16px;font-size:16px">PDF তৈরি / প্রিন্ট করুন</button>
-<p class="note">প্রিন্ট সেটিংসে Paper size: A4 এবং Scale: 100% নির্বাচন করুন। PDF সংরক্ষণ করতে “Save as PDF” বেছে নিন।</p>
+<header><h1>A4 Print Studio</h1><div class="sub">ছবি ও লেখা সাজিয়ে A4 প্রিন্ট করুন</div></header>
+<section class="panel"><div class="toolbar">
+<label style="background:#2457d6;color:#fff;padding:10px 12px;border-radius:10px">📷 ছবি নাও <input id="photos" type="file" accept="image/*" multiple hidden></label>
+<button id="addtext">+ লেখা যোগ</button>
+<button id="undo">↩ Undo</button>
+<button id="clear" class="danger">মুছে ফেলুন</button>
 </div>
+<div class="toolbar" style="margin-top:10px">
+<label><select id="orientation"><option value="portrait">A4 লম্বা</option><option value="landscape">A4 চওড়া</option></select></label>
+<button id="fit">সাইজ ঠিক করো</button>
+</div></section>
+<section class="panel"><b>সিলেক্ট করা ছবির সাইজ</b>
+<div class="toolbar" style="margin-top:10px">
+<div class="field">চওড়া (mm)<input id="w" type="number" value="40"></div>
+<div class="field">লম্বা (mm)<input id="h" type="number" value="30"></div>
+<button id="applySize" style="align-self:end">সাইজ বসাও</button>
+</div></section>
+<section class="panel"><div id="status" class="note">ছবি যোগ করলে এখানে আসবে। ছবিতে চাপ দিলে সিলেক্ট হবে, টেনে সরানো যাবে।</div></section>
+<section class="panel"><div id="paperwrap"><div id="paper"><div id="empty" style="position:absolute;inset:0;display:grid;place-items:center;color:#a4aab8;font-size:14px">A4 পেজ - এখানে ছবি বসবে</div></div></div></section>
+<button id="print" class="primary" style="width:100%;padding:16px;font-size:16px;margin-top:12px">🖨️ PDF তৈরি / প্রিন্ট করুন</button>
+<p class="note" style="text-align:center">প্রিন্টের সময় Paper size: A4 এবং Scale: 100% রাখুন।</p>
 <script>
-(()=>{
-const $=id=>document.getElementById(id),paper=$('paper');let selected=null,land=false;
+(()=>{const $=id=>document.getElementById(id),paper=$('paper'),empty=$('empty');let selected=null,land=false;
 const dims=()=>land?{w:297,h:210}:{w:210,h:297};
-function place(el,x,y,w,h){let d=dims();x=Math.max(0,Math.min(d.w-w,x));y=Math.max(0,Math.min(d.h-h,y));el.dataset.x=x;el.dataset.y=y;el.dataset.w=w;el.dataset.h=h;el.style.left=x/d.w*100+'%';el.style.top=y/d.h*100+'%';el.style.width=w/d.w*100+'%';el.style.height=h/d.h*100+'%'}
-function choose(el){paper.querySelectorAll('.obj').forEach(o=>o.classList.remove('selected'));selected=el;if(el){el.classList.add('selected');$('width').value=Math.round(+el.dataset.w);$('height').value=Math.round(+el.dataset.h);$('status').textContent=`সাইজ: ${Math.round(+el.dataset.w)} × ${Math.round(+el.dataset.h)} মিমি`}else $('status').textContent='কোনো অবজেক্ট নির্বাচন করা নেই'}
-function attach(el,handle){
- let mode=null,start=null;
- function begin(e,m){e.preventDefault();e.stopPropagation();choose(el);mode=m;const r=paper.getBoundingClientRect();start={x:e.clientX,y:e.clientY,r,x0:+el.dataset.x,y0:+el.dataset.y,w:+el.dataset.w,h:+el.dataset.h,d:dims()};try{el.setPointerCapture(e.pointerId)}catch(_){}}
- el.addEventListener('pointerdown',e=>{if(e.target!==handle)begin(e,'move')});
- handle.addEventListener('pointerdown',e=>begin(e,'resize'));
- el.addEventListener('pointermove',e=>{if(!mode||!start)return;let dx=(e.clientX-start.x)/start.r.width*start.d.w,dy=(e.clientY-start.y)/start.r.height*start.d.h;if(mode==='move')place(el,start.x0+dx,start.y0+dy,start.w,start.h);else{let f=Math.max(.15,(start.w+dx)/start.w),w=Math.max(3,Math.min(start.d.w-start.x0,start.w*f)),h=Math.max(3,Math.min(start.d.h-start.y0,start.h*f));place(el,start.x0,start.y0,w,h)}choose(el)});
- const end=()=>{mode=null;start=null};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
-}
-function add(type,src){let el=document.createElement('div');el.className='obj';if(type==='image'){let img=document.createElement('img');img.src=src;el.append(img)}else{let t=document.createElement('div');t.className='txt';t.contentEditable='true';t.textContent='এখানে লেখা লিখুন';t.style.fontSize='14px';el.append(t)}let h=document.createElement('span');h.className='handle';el.append(h);paper.append(el);attach(el,h);place(el,10,10,45,30);choose(el);$('empty').style.display='none'}
-$('photos').addEventListener('change',e=>{const files=[...e.target.files];files.forEach(f=>{if(f.type.startsWith('image/')){const url=URL.createObjectURL(f);add('image',url)}});if(files.length)$('status').textContent=files.length+'টি ফাইল নেওয়া হয়েছে।';e.target.value=''});
-$('addText').onclick=()=>add('text');
-function scale(f){if(!selected)return;let d=dims();place(selected,+selected.dataset.x,+selected.dataset.y,Math.max(3,Math.min(d.w-(+selected.dataset.x),+selected.dataset.w*f)),Math.max(3,Math.min(d.h-(+selected.dataset.y),+selected.dataset.h*f)));choose(selected)}
-$('plus').onclick=()=>scale(1.12);$('minus').onclick=()=>scale(.88);
-$('applySize').onclick=()=>{if(!selected)return;let w=Number($('width').value),h=Number($('height').value),d=dims();if(w>0&&h>0&&w<=d.w&&h<=d.h){place(selected,+selected.dataset.x,+selected.dataset.y,w,h);choose(selected)}};
-$('duplicate').onclick=()=>{if(!selected)return;let el=selected.cloneNode(true);paper.append(el);let w=+selected.dataset.w,h=+selected.dataset.h;attach(el,el.querySelector('.handle'));place(el,+selected.dataset.x+5,+selected.dataset.y+5,w,h);choose(el)};
-$('remove').onclick=()=>{if(selected){selected.remove();choose(null);$('empty').style.display=paper.querySelector('.obj')?'none':'grid'}};
-$('clear').onclick=()=>{paper.querySelectorAll('.obj').forEach(x=>x.remove());choose(null);$('empty').style.display='grid'};
-$('undoSelect').onclick=()=>choose(null);
-$('orientation').onchange=e=>{land=e.target.value==='landscape';let d=dims();paper.style.aspectRatio=d.w+'/'+d.h;paper.querySelectorAll('.obj').forEach(el=>place(el,+el.dataset.x,+el.dataset.y,+el.dataset.w,+el.dataset.h))};
-paper.addEventListener('pointerdown',e=>{if(e.target===paper)choose(null)});
+function choose(el){paper.querySelectorAll('.obj').forEach(o=>o.classList.remove('selected'));selected=el;if(el){el.classList.add('selected');$('w').value=Math.round(el.dataset.w);$('h').value=Math.round(el.dataset.h);}}
+function attach(el,handle){handle.addEventListener('pointerdown',e=>{e.stopPropagation();choose(el);let sx=e.clientX,sy=e.clientY,ow=parseFloat(el.dataset.x),oh=parseFloat(el.dataset.y),oww=parseFloat(el.dataset.w),ohh=parseFloat(el.dataset.h);let mv=ev=>{let r=paper.getBoundingClientRect();let dx=(ev.clientX-sx)/r.width*210,dy=(ev.clientY-sy)/r.height*(land?210:297);el.dataset.w=Math.max(10,oww+dx);el.dataset.h=Math.max(10,ohh+dy);layout(el)};let up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)});}
+function layout(el){let d=dims();el.style.left=(el.dataset.x/d.w*100)+'%';el.style.top=(el.dataset.y/d.h*100)+'%';el.style.width=(el.dataset.w/d.w*100)+'%';el.style.height=(el.dataset.h/d.h*100)+'%';}
+function makeObj(x,y,w,h,inner){let el=document.createElement('div');el.className='obj';el.dataset.x=x;el.dataset.y=y;el.dataset.w=w;el.dataset.h=h;el.innerHTML=inner+'<div class="handle"></div>';layout(el);el.addEventListener('pointerdown',e=>{choose(el);let sx=e.clientX,sy=e.clientY,ox=parseFloat(el.dataset.x),oy=parseFloat(el.dataset.y);let mv=ev=>{let r=paper.getBoundingClientRect();el.dataset.x=Math.max(0,Math.min(dims().w-w,ox+(ev.clientX-sx)/r.width*dims().w));el.dataset.y=Math.max(0,Math.min(dims().h-h,oy+(ev.clientY-sy)/r.height*dims().h));layout(el)};let up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)});paper.appendChild(el);attach(el,el.querySelector('.handle'));empty.style.display='none';choose(el);return el;}
+$('photos').onchange=e=>{[...e.target.files].forEach(f=>{let r=new FileReader();r.onload=ev=>{let im=new Image();im.onload=()=>{let w=40,h=40*im.height/im.width;makeObj(10,10,w,h,`<img src="${ev.target.result}">`)};im.src=ev.target.result};r.readAsDataURL(f)});e.target.value=''};
+$('addtext').onclick=()=>{let el=makeObj(20,20,80,20,`<div class="txt" contenteditable="true">লেখা লিখুন</div>`);setTimeout(()=>el.querySelector('.txt').focus(),100)};
+$('orientation').onchange=e=>{land=e.target.value==='landscape';paper.style.aspectRatio=land?'297/210':'210/297';paper.querySelectorAll('.obj').forEach(layout)};
+$('applySize').onclick=()=>{if(!selected)return alert('আগে একটা ছবি সিলেক্ট করো');selected.dataset.w=parseFloat($('w').value);selected.dataset.h=parseFloat($('h').value);layout(selected)};
+$('fit').onclick=()=>{paper.querySelectorAll('.obj').forEach(el=>{el.dataset.w=40;el.dataset.h=30;layout(el)})};
+$('clear').onclick=()=>{if(selected){selected.remove();selected=null}else{paper.querySelectorAll('.obj').forEach(o=>o.remove());empty.style.display='grid'}};
+$('undo').onclick=()=>{let els=[...paper.querySelectorAll('.obj')];if(els.length)els[els.length-1].remove()};
 $('print').onclick=()=>window.print();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();
 </script>
-</body></html>
+</body>
+</html>
