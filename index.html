@@ -4,39 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>A4 Print Studio</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<meta name="theme-color" content="#0f2a4a">
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#0f172a;color:#fff;overflow:hidden}
-.topBar{text-align:center;padding:10px 10px 4px}
-.topBar h1{margin:0;font-size:19px}
-.topBar small{color:#94a3b8}
-.dots{text-align:center;color:#94a3b8;font-size:18px;margin:2px 0}
-#pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:calc(100vh - 75px);-webkit-overflow-scrolling:touch}
-.page{min-width:100%;scroll-snap-align:start;overflow-y:auto;padding:10px;padding-bottom:30px}
+body{margin:0;background:#000;color:#fff;padding-bottom:70px}
+.top{background:#0f2a4a;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:30px;font-style:italic;color:#fff}
+.topIcons{display:flex;gap:12px}
+.topIcons span{background:#132f52;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.printerCard{background:#1a1a1a;margin:16px;border-radius:20px;padding:14px;display:flex;align-items:center;gap:14px}
+.printerIcon{width:90px;height:90px;background:linear-gradient(180deg,#1e9fd9,#0a6a9e);border-radius:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.printerIcon div{font-size:52px}
+.printerCard b{font-size:24px;font-style:italic}
+.printerCard small{color:#aaa;font-size:16px;display:block;margin-top:2px}
+.freeBadge{display:inline-block;background:#123322;color:#22c55e;padding:5px 12px;border-radius:20px;font-weight:800;font-size:14px;margin-top:6px}
+.upBtn{margin-left:auto;background:#2a2a2a;border:0;border-radius:12px;width:48px;height:48px;font-size:20px;color:#fff}
+.findBtn{display:flex;justify-content:center}
+.findBtn span{background:#1a1a1a;padding:9px 20px;border-radius:20px;color:#888;font-size:15px}
+.dots{text-align:center;color:#444;font-size:14px;margin:12px 0}
+.dots b{color:#6a7cff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px}
+.gCard{background:#1a1a1a;border-radius:20px;padding:18px 10px 14px;text-align:center;cursor:pointer}
+.gCard b{font-size:19px;display:block;margin-top:12px}
+.gCard small{color:#777;font-size:14px}
+/* Document আইকন - ছবির মতো নীল বক্সে সাদা কাগজ */
+.docIcon{width:92px;height:92px;margin:0 auto;background:linear-gradient(180deg,#1e9fd9,#0a7ab5);border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px #0006}
+.docPaper{width:38px;height:50px;background:#e8e8e8;border-radius:3px;position:relative}
+.docPaper:before{content:'';position:absolute;left:6px;top:8px;right:6px;height:3px;background:#999;box-shadow:0 8px 0 #999,0 16px 0 #999,0 24px 0 #bbb,0 32px 0 #bbb}
+/* Photo আইকন - ছবির মতো কমলা বক্সে ল্যান্ডস্কেপ ছবি */
+.photoIcon{width:92px;height:92px;margin:0 auto;background:linear-gradient(135deg,#ff9a3d,#ff5e7a);border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px #0006}
+.photoFrame{width:48px;height:38px;background:#ffd75e;border:3px solid #ffb52e;border-radius:4px;overflow:hidden;position:relative}
+.photoFrame:before{content:'';position:absolute;left:0;right:0;top:0;height:20px;background:#7ec8e3}
+.photoFrame:after{content:'';position:absolute;left:6px;bottom:0;width:28px;height:16px;background:#2e9e5b;transform:rotate(-18deg);border-radius:4px}
+.photoSun{position:absolute;right:6px;top:4px;width:10px;height:10px;background:#fff;border-radius:50%;z-index:2}
+/* ছোট আইকন */
+.smallIcon{width:64px;height:64px;margin:0 auto;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:34px}
+.scanIcon{background:linear-gradient(180deg,#2dd4bf,#0e9488)}
+.copyIcon{background:linear-gradient(180deg,#a78bfa,#7c3aed)}
+.maintIcon{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
+.divider{height:1px;background:#222;margin:8px 16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:10px 16px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#1a1a1a;display:flex;padding:10px 0;border-top:1px solid #333}
+.bottom div{flex:1;text-align:center;color:#888;font-size:14px;cursor:pointer}
+.bottom div.active{color:#8a8aff}
+.bottom .ico{font-size:28px}
+.page{display:none;padding:12px}
 .card{background:#1e293b;border-radius:16px;padding:12px;margin-bottom:10px}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
-.green{background:#16a34a;color:#fff}
-.blue{background:#2563eb;color:#fff;margin-top:8px}
-.red{background:#ef4444;color:#fff;margin-top:8px}
-.orange{background:#f59e0b;color:#000;margin-top:8px}
+.green{background:#16a34a;color:#fff}.blue{background:#2563eb;color:#fff;margin-top:8px}.red{background:#ef4444;color:#fff;margin-top:8px}
+.backBtn{background:#334155;color:#fff;border:0;padding:10px 16px;border-radius:10px;margin-bottom:10px;font-weight:800}
 #info,.info2{text-align:center;background:#0f172a;border:1px solid #334155;padding:10px;border-radius:12px;font-size:15px;font-weight:800;margin-bottom:10px}
 #info span,.info2 span{color:#4ade80}
-#wrap,#wrap2{background:#334155;padding:10px;border-radius:16px}
-#A4,#A4Pass{position:relative;width:100%;aspect-ratio:210/297;background:#fff;overflow:hidden;touch-action:none;box-shadow:0 4px 20px #0008}
+#wrap,#wrap2,#wrapScan{background:#334155;padding:10px;border-radius:16px}
+#A4,#A4Pass,#A4Scan,#A4Copy{position:relative;width:100%;aspect-ratio:210/297;background:#fff;overflow:hidden;touch-action:none}
 .item{position:absolute;touch-action:none;border:2px solid #2563eb}
 .item img{width:100%;height:100%;display:block;pointer-events:none;object-fit:fill}
 .item .handle{position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;background:#2563eb;border:3px solid #fff;border-radius:50%;z-index:10}
 .item .del{position:absolute;left:-10px;top:-10px;width:24px;height:24px;background:#ef4444;color:#fff;border-radius:50%;text-align:center;line-height:22px;font-size:16px;z-index:10}
 .item .sizeTag{position:absolute;left:0;top:-22px;background:#2563eb;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;white-space:nowrap}
-.hint{color:#94a3b8;font-size:12px;text-align:center;margin-top:8px}
-/* পাসপোর্ট পেজ */
-.printerBox{background:#1e293b;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px;border:2px solid #16a34a}
-.printerBox b{font-size:18px}
-.statusDot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#22c55e;margin-right:5px}
-.statusText{color:#22c55e;font-weight:800}
 .copyRow{display:flex;gap:8px;margin:10px 0}
 .copyRow button{flex:1;padding:14px 0;border:2px solid #334155;border-radius:14px;background:#0f172a;color:#fff;font-weight:800;font-size:16px}
 .copyRow button.active{background:#f59e0b;color:#000;border-color:#f59e0b}
@@ -44,55 +69,64 @@ body{margin:0;background:#0f172a;color:#fff;overflow:hidden}
 .sizeRow button{flex:1;padding:11px 0;border:2px solid #334155;border-radius:12px;background:#0f172a;color:#fff;font-weight:700;font-size:13px}
 .sizeRow button.active{background:#2563eb;border-color:#2563eb}
 .bigPass{width:100%;padding:18px;border:0;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:19px;font-weight:900}
+input[type=file]{width:100%;background:#fff;color:#000;padding:10px;border-radius:10px}
 </style>
 </head>
 <body>
 
-<div class="topBar"><h1>📸 A4 Print Studio</h1><small>ডানে স্ক্রল করো 👉 পাসপোর্ট পেজ</small></div>
-<div class="dots">● ○ &nbsp; &lt;- সাইডে টানো -&gt;</div>
+<div id="home">
+<div class="top"><h1>Home</h1><div class="topIcons"><span>🖨️</span><span>⚙️</span></div></div>
 
-<div id="pages">
-
-<!-- ===== ১ নম্বর পেজ : A4 - আগের মতই ===== -->
-<div class="page">
-<div class="card">
-<label><b>1. গ্যালারি থেকে সিলেক্ট করো</b></label>
-<input type="file" id="fileInput" accept="image/*,.pdf" multiple style="width:100%;margin-top:8px;background:#fff;color:#000;padding:10px;border-radius:10px">
+<div class="printerCard">
+<div class="printerIcon"><div>🖨️</div></div>
+<div><b>DCP-T430W</b><small>192.168.68.72</small><span class="freeBadge">● Ready - Free</span></div>
+<button class="upBtn">↗️</button>
 </div>
-<div id="info">সিলেক্ট করো: <span id="curSize">- ইঞ্চি</span><br><small style="color:#94a3b8;font-weight:400">A4 = 8.27 x 11.69 ইঞ্চি</small></div>
-<div id="wrap"><div id="A4"><div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে<br>কর্নার ধরে ছোট-বড় করো</div></div></div>
+
+<div class="findBtn"><span>🔍 Find Printer on WiFi</span></div>
+<div class="dots">&lt; &nbsp; <b>●</b> ○ &nbsp; &gt;</div>
+
+<div class="grid">
+<div class="gCard" onclick="openPage('docPage')">
+<div class="docIcon"><div class="docPaper"></div></div>
+<b>Document Print</b><small>PDF • A4 • B/W</small>
+</div>
+<div class="gCard" onclick="openPage('photoPage')">
+<div class="photoIcon"><div class="photoFrame"><div class="photoSun"></div></div></div>
+<b>Photo Print</b><small>4R • A4 • Color</small>
+</div>
+</div>
+<div class="divider"></div>
+<div class="grid3">
+<div class="gCard" onclick="openPage('scanPage')"><div class="smallIcon scanIcon">📠</div><b style="font-size:16px">Scan</b></div>
+<div class="gCard" onclick="openPage('copyPage')"><div class="smallIcon copyIcon">📄</div><b style="font-size:16px">Copy</b></div>
+<div class="gCard" onclick="openPage('maintPage')"><div class="smallIcon maintIcon">🎨</div><b style="font-size:16px">Maintenance</b></div>
+</div>
+</div>
+
+<div id="docPage" class="page">
+<button class="backBtn" onclick="goHome()">← Back Home</button>
+<h2>📄 Document Print - A4</h2>
+<div class="card"><label><b>গ্যালারি / PDF সিলেক্ট করো</b></label><input type="file" id="fileInput" accept="image/*,.pdf" multiple style="margin-top:8px"></div>
+<div id="info">সিলেক্ট করো: <span id="curSize">- ইঞ্চি</span><br><small style="color:#94a3b8">A4 = 8.27 x 11.69 ইঞ্চি</small></div>
+<div id="wrap"><div id="A4"><div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে</div></div></div>
 <button class="btn green" onclick="downloadPNG('A4')">⬇️ Download PNG (A4)</button>
 <button class="btn blue" onclick="window.print()">🖨️ Print / PDF Save</button>
 <button class="btn red" onclick="clearAll('A4')">🗑️ সব মুছো</button>
 </div>
 
-<!-- ===== ২ নম্বর পেজ : পাসপোর্ট + 55 সাইজ ===== -->
-<div class="page">
-<div class="printerBox">
-<div><b>🖨️ A4 Print Studio Printer</b></div>
-<div style="margin-top:6px"><span class="statusDot" id="dot"></span><span class="statusText" id="printerStatus">FREE - এখন প্রিন্ট করা যাবে</span></div>
-<button onclick="togglePrinter()" style="margin-top:8px;padding:6px 14px;border-radius:20px;border:0;background:#334155;color:#fff">প্রিন্টার Busy / Free করো</button>
-</div>
-
+<div id="photoPage" class="page">
+<button class="backBtn" onclick="goHome()">← Back Home</button>
+<h2>🖼️ Photo Print - পাসপোর্ট</h2>
+<div class="card" style="text-align:center;border:2px solid #16a34a"><b>🖨️ DCP-T430W</b><br><span style="color:#22c55e;font-weight:800">🟢 FREE - এখন প্রিন্ট করা যাবে</span><br><small>192.168.68.72</small></div>
 <div class="card">
-<label><b>কয় কপি লাগবে?</b></label>
-<div class="copyRow">
-<button id="c2" onclick="setCopy(2,this)">2 কপি</button>
-<button id="c4" class="active" onclick="setCopy(4,this)">4 কপি</button>
-<button id="c5" onclick="setCopy(5,this)">5 কপি</button>
-<button onclick="setCopy(8,this)">8 কপি</button>
-</div>
+<label><b>কয় কপি?</b></label>
+<div class="copyRow"><button onclick="setCopy(2,this)">2 কপি</button><button class="active" onclick="setCopy(4,this)">4 কপি</button><button onclick="setCopy(5,this)">5 কপি</button><button onclick="setCopy(8,this)">8 কপি</button></div>
 <label><b>কোন সাইজ?</b></label>
-<div class="sizeRow">
-<button class="active" onclick="setSize(2,2,'পাসপোর্ট',this)">পাসপোর্ট<br>2" x 2"</button>
-<button onclick="setSize(1.5,2,'55 সাইজ',this)">55 সাইজ<br>1.5" x 2"</button>
-<button onclick="setSize(1,1.2,'স্ট্যাম্প',this)">স্ট্যাম্প<br>1" x 1.2"</button>
-</div>
-<button class="bigPass" onclick="document.getElementById('passInput').click()">📷 পাসপোর্ট সাইজ প্রিন্ট<br><small style="font-size:12px;font-weight:400">চাপ দিলে গ্যালারি খুলবে</small></button>
+<div class="sizeRow"><button class="active" onclick="setSize(2,2,'পাসপোর্ট',this)">পাসপোর্ট<br>2" x 2"</button><button onclick="setSize(1.5,2,'55 সাইজ',this)">55 সাইজ<br>1.5" x 2"</button><button onclick="setSize(1,1.2,'স্ট্যাম্প',this)">স্ট্যাম্প<br>1" x 1.2"</button></div>
+<button class="bigPass" onclick="document.getElementById('passInput').click()">📷 পাসপোর্ট সাইজ প্রিন্ট<br><small>চাপ দিলে গ্যালারি খুলবে</small></button>
 <input type="file" id="passInput" accept="image/*" style="display:none">
-<div class="hint">ছবি সিলেক্ট করলেই অটো পাসপোর্ট সাইজে A4 পেজে বসে যাবে</div>
 </div>
-
 <div class="info2">সাইজ: <span id="passInfo">2" x 2" - 4 কপি</span></div>
 <div id="wrap2"><div id="A4Pass"><div style="color:#94a3b8;text-align:center;padding-top:45%">এখানে পাসপোর্ট ছবি আসবে</div></div></div>
 <button class="btn green" onclick="downloadPNG('A4Pass')">⬇️ Download PNG (পাসপোর্ট)</button>
@@ -100,147 +134,80 @@ body{margin:0;background:#0f172a;color:#fff;overflow:hidden}
 <button class="btn red" onclick="clearAll('A4Pass')">🗑️ সব মুছো</button>
 </div>
 
+<div id="scanPage" class="page">
+<button class="backBtn" onclick="goHome()">← Back Home</button>
+<h2>📠 Scan</h2>
+<div class="card"><input type="file" id="scanInput" accept="image/*" capture="environment"><p style="color:#94a3b8;font-size:13px">ক্যামেরা দিয়ে ছবি তোলো / গ্যালারি থেকে নাও</p></div>
+<div id="wrapScan"><div id="A4Scan"><div style="color:#94a3b8;text-align:center;padding-top:45%">স্ক্যান ছবি এখানে আসবে</div></div></div>
+<button class="btn green" onclick="downloadPNG('A4Scan')">⬇️ Download Scan PNG</button>
 </div>
 
+<div id="copyPage" class="page">
+<button class="backBtn" onclick="goHome()">← Back Home</button>
+<h2>📄 Copy</h2>
+<div class="card"><input type="file" id="copyInput" accept="image/*"></div>
+<div id="wrap"><div id="A4Copy"><div style="color:#94a3b8;text-align:center;padding-top:45%">কপি ছবি এখানে</div></div></div>
+<button class="btn green" onclick="downloadPNG('A4Copy')">⬇️ Download Copy</button>
+</div>
+
+<div id="maintPage" class="page">
+<button class="backBtn" onclick="goHome()">← Back Home</button>
+<h2>🎨 Maintenance - DCP-T430W</h2>
+<div class="card">🟢 <b>Printer Status:</b> FREE - Ready<br><br>⬛ Black: 80%<br>🟦 Cyan: 70%<br>🟥 Magenta: 65%<br>🟨 Yellow: 75%<br><br><button class="btn blue" onclick="alert('Head Cleaning শুরু ✅')">🧹 Head Cleaning</button><button class="btn blue" onclick="alert('Nozzle Check - সব ঠিক ✅')">🔍 Nozzle Check</button></div>
+</div>
+
+<div class="bottom"><div class="active" onclick="goHome()"><div class="ico">🏠</div>Home</div><div onclick="openPage('scanPage')"><div class="ico">🕐📄</div>Scan History</div></div>
+
 <script>
-const A4_W_INCH=8.27, A4_H_INCH=11.69;
-let z=10, selected=null;
-// --- পাসপোর্ট সেটিং ---
+function goHome(){ document.querySelectorAll('.page').forEach(p=>p.style.display='none'); document.getElementById('home').style.display='block'; window.scrollTo(0,0); }
+function openPage(id){ document.getElementById('home').style.display='none'; document.querySelectorAll('.page').forEach(p=>p.style.display='none'); document.getElementById(id).style.display='block'; window.scrollTo(0,0); }
+const A4_W_INCH=8.27, A4_H_INCH=11.69; let z=10;
 let copyCount=4, passW=2, passH=2, passName='পাসপোর্ট';
-function setCopy(n,btn){
-  copyCount=n;
-  document.querySelectorAll('.copyRow button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  updatePassInfo();
-}
-function setSize(w,h,name,btn){
-  passW=w; passH=h; passName=name;
-  document.querySelectorAll('.sizeRow button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  updatePassInfo();
-}
-function updatePassInfo(){ document.getElementById('passInfo').textContent = passW+'" x '+passH+'" - '+copyCount+' কপি - '+passName; }
-// প্রিন্টার ফ্রি / Busy
-let isFree=true;
-function togglePrinter(){
-  isFree=!isFree;
-  document.getElementById('printerStatus').textContent = isFree ? 'FREE - এখন প্রিন্ট করা যাবে' : 'BUSY - একটু অপেক্ষা করো';
-  document.getElementById('printerStatus').style.color = isFree ? '#22c55e' : '#ef4444';
-  document.getElementById('dot').style.background = isFree ? '#22c55e' : '#ef4444';
-}
-// পাসপোর্ট ইনপুট - গ্যালারি থেকে নিয়ে অটো সাইজ
-document.getElementById('passInput').onchange=(e)=>{
-  let f=e.target.files[0]; if(!f) return;
-  let r=new FileReader(); r.onload=ev=>autoPassport(ev.target.result); r.readAsDataURL(f);
-};
+function setCopy(n,btn){ copyCount=n; document.querySelectorAll('.copyRow button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); let el=document.getElementById('passInfo'); if(el) el.textContent=passW+'" x '+passH+'" - '+copyCount+' কপি - '+passName; }
+function setSize(w,h,name,btn){ passW=w; passH=h; passName=name; document.querySelectorAll('.sizeRow button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.getElementById('passInfo').textContent=passW+'" x '+passH+'" - '+copyCount+' কপি - '+passName; }
+document.getElementById('passInput').onchange=(e)=>{ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=ev=>autoPassport(ev.target.result); r.readAsDataURL(f); };
 function autoPassport(src){
   let A4P=document.getElementById('A4Pass');
   if(A4P.querySelector('div') && !A4P.querySelector('.item')) A4P.innerHTML='';
   document.querySelectorAll('#A4Pass .item').forEach(x=>x.remove());
-  let wPct = passW / A4_W_INCH * 100;
-  let hPct = passH / A4_H_INCH * 100;
-  let gap=1.5;
-  let cols=Math.floor(100/(wPct+gap));
-  for(let i=0;i<copyCount;i++){
-    let col=i%cols, row=Math.floor(i/cols);
-    let left=2+col*(wPct+gap), top=2+row*(hPct+gap);
-    let d=document.createElement('div'); d.className='item';
-    d.style.left=left+'%'; d.style.top=top+'%'; d.style.width=wPct+'%'; d.style.height=hPct+'%'; d.style.zIndex=++z;
-    d.innerHTML=`<div class="sizeTag"></div><div class="del">×</div><img src="${src}"><div class="handle"></div>`;
-    A4P.appendChild(d);
-    select(d, A4P); updateTag(d); makeDraggable(d);
-  }
-  document.getElementById('passInfo').textContent = passW+'" x '+passH+'" - '+copyCount+' কপি - হয়ে গেছে ✅';
+  let wPct=passW/A4_W_INCH*100, hPct=passH/A4_H_INCH*100, gap=1.5, cols=Math.floor(100/(wPct+gap));
+  for(let i=0;i<copyCount;i++){ let col=i%cols,row=Math.floor(i/cols),left=2+col*(wPct+gap),top=2+row*(hPct+gap);
+    let d=document.createElement('div'); d.className='item'; d.style.left=left+'%'; d.style.top=top+'%'; d.style.width=wPct+'%'; d.style.height=hPct+'%'; d.style.zIndex=++z;
+    d.innerHTML=`<div class="sizeTag"></div><div class="del">×</div><img src="${src}"><div class="handle"></div>`; A4P.appendChild(d); select(d,A4P); updateTag(d); makeDraggable(d); }
+  document.getElementById('passInfo').textContent=passW+'" x '+passH+'" - '+copyCount+' কপি - হয়ে গেছে ✅';
 }
-
-// --- ১ নম্বর পেজ: আগের A4 ---
-const A4=document.getElementById('A4');
-const curSize=document.getElementById('curSize');
-document.getElementById('fileInput').onchange=async(e)=>{
-  for(let f of e.target.files){
-    if(f.type==='application/pdf'){ await addPDF(f); }
-    else { let r=new FileReader(); r.onload=ev=>addImage(ev.target.result); r.readAsDataURL(f); }
-  }
-};
-async function addPDF(file){
-  let buf=await file.arrayBuffer();
-  let pdf=await pdfjsLib.getDocument({data:buf}).promise;
-  let page=await pdf.getPage(1);
-  let vp=page.getViewport({scale:2});
-  let c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
-  await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-  addImage(c.toDataURL('image/png'));
+const A4=document.getElementById('A4'); const curSize=document.getElementById('curSize');
+document.getElementById('fileInput').onchange=(e)=>{ for(let f of e.target.files){ let r=new FileReader(); r.onload=ev=>addImage(ev.target.result,'A4'); r.readAsDataURL(f); } };
+document.getElementById('scanInput').onchange=(e)=>{ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=ev=>addImage(ev.target.result,'A4Scan'); r.readAsDataURL(f); };
+document.getElementById('copyInput').onchange=(e)=>{ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=ev=>addImage(ev.target.result,'A4Copy'); r.readAsDataURL(f); };
+function addImage(src,id){
+  let box=document.getElementById(id); if(box.querySelector('div') && !box.querySelector('.item')) box.innerHTML='';
+  let d=document.createElement('div'); d.className='item'; d.style.left='10%'; d.style.top='10%'; d.style.width='80%'; d.style.height='40%'; d.style.zIndex=++z;
+  d.innerHTML=`<div class="sizeTag"></div><div class="del">×</div><img src="${src}"><div class="handle"></div>`; box.appendChild(d); select(d,box); updateTag(d); makeDraggable(d);
 }
-function addImage(src){
-  if(A4.querySelector('div') && !A4.querySelector('.item')) A4.innerHTML='';
-  let d=document.createElement('div'); d.className='item';
-  d.style.left='10%'; d.style.top='10%'; d.style.width='80%'; d.style.height='40%'; d.style.zIndex=++z;
-  d.innerHTML=`<div class="sizeTag"></div><div class="del">×</div><img src="${src}"><div class="handle"></div>`;
-  A4.appendChild(d); select(d); updateTag(d); makeDraggable(d);
-}
-function select(d, parent){
-  let scope = parent || document;
-  scope.querySelectorAll('.item').forEach(x=>x.style.borderColor='#2563eb');
-  d.style.borderColor='#f59e0b'; selected=d;
-  if(!parent) updateInfo(d);
-}
-function updateTag(d){
-  let wIn=(parseFloat(d.style.width)/100*A4_W_INCH).toFixed(2);
-  let hIn=(parseFloat(d.style.height)/100*A4_H_INCH).toFixed(2);
-  d.querySelector('.sizeTag').textContent=wIn+'" x '+hIn+'" ইঞ্চি';
-  return [wIn,hIn];
-}
+function select(d,parent){ parent.querySelectorAll('.item').forEach(x=>x.style.borderColor='#2563eb'); d.style.borderColor='#f59e0b'; if(parent.id==='A4') updateInfo(d); }
+function updateTag(d){ let wIn=(parseFloat(d.style.width)/100*A4_W_INCH).toFixed(2); let hIn=(parseFloat(d.style.height)/100*A4_H_INCH).toFixed(2); d.querySelector('.sizeTag').textContent=wIn+'" x '+hIn+'" ইঞ্চি'; return [wIn,hIn]; }
 function updateInfo(d){ let s=updateTag(d); curSize.textContent=s[0]+' x '+s[1]+' ইঞ্চি'; }
 function makeDraggable(d){
   let handle=d.querySelector('.handle'), del=d.querySelector('.del');
   del.onclick=(e)=>{e.stopPropagation(); d.remove();};
-  d.addEventListener('pointerdown',e=>{ select(d, d.parentElement); });
+  d.addEventListener('pointerdown',e=>{ select(d,d.parentElement); });
   let sx,sy,sl,st,mode=false;
-  d.addEventListener('pointerdown',e=>{
-    if(e.target===handle) return;
-    mode=true; sx=e.clientX; sy=e.clientY; sl=parseFloat(d.style.left); st=parseFloat(d.style.top);
-    d.setPointerCapture(e.pointerId);
-  });
-  d.addEventListener('pointermove',e=>{
-    if(!mode) return;
-    let rect=d.parentElement.getBoundingClientRect();
-    let nl=sl+(e.clientX-sx)/rect.width*100;
-    let nt=st+(e.clientY-sy)/rect.height*100;
-    d.style.left=Math.max(0,Math.min(90,nl))+'%';
-    d.style.top=Math.max(0,Math.min(90,nt))+'%';
-  });
+  d.addEventListener('pointerdown',e=>{ if(e.target===handle) return; mode=true; sx=e.clientX; sy=e.clientY; sl=parseFloat(d.style.left); st=parseFloat(d.style.top); d.setPointerCapture(e.pointerId); });
+  d.addEventListener('pointermove',e=>{ if(!mode) return; let rect=d.parentElement.getBoundingClientRect(); d.style.left=Math.max(0,Math.min(90,sl+(e.clientX-sx)/rect.width*100))+'%'; d.style.top=Math.max(0,Math.min(90,st+(e.clientY-sy)/rect.height*100))+'%'; });
   d.addEventListener('pointerup',()=>mode=false);
   let rx,ry,rw,rh,rmode=false;
-  handle.addEventListener('pointerdown',e=>{
-    e.stopPropagation(); select(d, d.parentElement); rmode=true; rx=e.clientX; ry=e.clientY; rw=parseFloat(d.style.width); rh=parseFloat(d.style.height);
-    handle.setPointerCapture(e.pointerId);
-  });
-  handle.addEventListener('pointermove',e=>{
-    if(!rmode) return;
-    let rect=d.parentElement.getBoundingClientRect();
-    let nw=rw+(e.clientX-rx)/rect.width*100;
-    let nh=rh+(e.clientY-ry)/rect.height*100;
-    nw=Math.max(5,Math.min(100,nw)); nh=Math.max(5,Math.min(100,nh));
-    d.style.width=nw+'%'; d.style.height=nh+'%';
-    updateTag(d);
-  });
+  handle.addEventListener('pointerdown',e=>{ e.stopPropagation(); select(d,d.parentElement); rmode=true; rx=e.clientX; ry=e.clientY; rw=parseFloat(d.style.width); rh=parseFloat(d.style.height); handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointermove',e=>{ if(!rmode) return; let rect=d.parentElement.getBoundingClientRect(); let nw=Math.max(5,Math.min(100,rw+(e.clientX-rx)/rect.width*100)); let nh=Math.max(5,Math.min(100,rh+(e.clientY-ry)/rect.height*100)); d.style.width=nw+'%'; d.style.height=nh+'%'; updateTag(d); });
   handle.addEventListener('pointerup',()=>rmode=false);
 }
 function clearAll(id){ let el=document.getElementById(id); el.innerHTML='<div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে</div>'; }
 function downloadPNG(id){
-  let box=document.getElementById(id);
-  if(!box.querySelector('.item')){alert('আগে ছবি দাও ভাই');return;}
-  let c=document.createElement('canvas'); c.width=1240; c.height=1754;
-  let ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-  box.querySelectorAll('.item').forEach(it=>{
-    let img=it.querySelector('img');
-    let x=parseFloat(it.style.left)/100*c.width, y=parseFloat(it.style.top)/100*c.height;
-    let w=parseFloat(it.style.width)/100*c.width, h=parseFloat(it.style.height)/100*c.height;
-    ctx.drawImage(img,x,y,w,h);
-  });
+  let box=document.getElementById(id); if(!box.querySelector('.item')){alert('আগে ছবি দাও ভাই');return;}
+  let c=document.createElement('canvas'); c.width=1240; c.height=1754; let ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  box.querySelectorAll('.item').forEach(it=>{ let img=it.querySelector('img'); let x=parseFloat(it.style.left)/100*c.width, y=parseFloat(it.style.top)/100*c.height, w=parseFloat(it.style.width)/100*c.width, h=parseFloat(it.style.height)/100*c.height; ctx.drawImage(img,x,y,w,h); });
   let a=document.createElement('a'); a.download='A4-Print.png'; a.href=c.toDataURL('image/png'); a.click();
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
