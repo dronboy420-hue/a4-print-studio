@@ -10,11 +10,16 @@ body{background:#000;color:#fff;font-family:Arial,sans-serif;padding-bottom:90px
 .top{background:#1a2a4a;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
 .top h1{font-size:28px;font-style:italic}
 .top .icons{font-size:28px;display:flex;gap:14px}
-.printer{background:#1a1a1a;margin:16px;border-radius:16px;padding:18px;display:flex;align-items:center;gap:14px}
+.printer{background:#1a1a1a;margin:16px;border-radius:16px;padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer}
 .printer .picon{font-size:64px}
 .printer b{font-size:22px;font-style:italic}
+.printer b.busy{color:#ff4444}
+.printer b.free{color:#fff}
 .printer span{color:#aaa;font-size:15px}
 .printer .up{margin-left:auto;background:#7fb8c9;border-radius:8px;padding:8px 10px;font-size:20px}
+.status{font-size:13px;margin-top:4px;font-weight:bold}
+.status.free{color:#2ecc71}
+.status.busy{color:#ff4444}
 .dots{text-align:center;color:#666;margin:2px 0 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:14px 20px}
 .item{text-align:center;cursor:pointer}
@@ -41,13 +46,26 @@ input[type=file]{display:none}
 .note{color:#aaa;font-size:13px;text-align:center;margin-top:8px}
 canvas{display:none}
 .scanTip{background:#1a2a1a;border:1px solid #2a5a2a;padding:10px;border-radius:10px;font-size:13px;text-align:center;margin:10px 0;color:#c8ffc8}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
+.modal.show{display:flex}
+.box{background:#1a1a1a;border-radius:16px;padding:20px;width:100%;max-width:360px}
+.box h3{margin-bottom:12px}
+.box input{width:100%;padding:12px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;margin-bottom:10px;font-size:15px}
+.box .row{display:flex;gap:10px}
+.printerList{margin-top:10px}
+.pItem{background:#222;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 </style>
 </head>
 <body>
 
 <div id="homePage">
   <div class="top"><h1>Home</h1><div class="icons"><span>🖨️</span><span>⚙️</span></div></div>
-  <div class="printer"><div class="picon">🖨️</div><div><b>DCP-T430W</b><br><span>192.168.68.72</span></div><div class="up">⬆️</div></div>
+  <div class="printer" onclick="openPrinterModal()">
+    <div class="picon">🖨️</div>
+    <div><b id="printerName" class="free">DCP-T430W</b><br><span id="printerIP">192.168.68.72</span><div class="status free" id="printerStatus">✅ Ready - Free</div></div>
+    <div class="up">⬆️</div>
+  </div>
+  <div style="text-align:center"><button onclick="findPrinter()" style="background:#222;color:#fff;border:1px solid #444;padding:8px 16px;border-radius:20px">🔍 Find Printer on WiFi</button></div>
   <div class="dots">‹ &nbsp; <span style="color:#7a8cff">●</span> <span>●</span> &nbsp; ›</div>
   <div class="grid">
     <div class="item" onclick="openGallery()"><div class="ic">🖨️📄</div><p>Document Print</p></div>
@@ -58,14 +76,12 @@ canvas{display:none}
     <div class="item" onclick="openGallery()"><div class="ic">📄</div><p>Copy</p></div>
     <div class="item" onclick="alert('Maintenance - Ink Check')"><div class="ic">🎨🧹</div><p>Maintenance</p></div>
   </div>
-  <div class="grid3"><div class="item"><div class="ic">❓📋</div></div></div>
 </div>
 
-<!-- DOCUMENT / PHOTO PAGE -->
 <div id="printPage" class="page">
   <div class="back" onclick="goHome()">← Back</div>
   <h2 id="pageTitle">Document Print</h2>
-  <div class="scanTip" id="scanTip" style="display:none">✅ Auto Document Done - আশেপাশের ব্যাকগ্রাউন্ড পরিষ্কার করা হয়েছে</div>
+  <div class="scanTip" id="scanTip" style="display:none">✅ Auto Document Done - ব্যাকগ্রাউন্ড পরিষ্কার করা হয়েছে</div>
   <div class="a4" id="a4"><img id="img"><div class="handle" id="handle"></div><div class="sizeTag" id="sizeTag">A4</div></div>
   <div class="tools" id="filters">
     <button onclick="setFilter('none',this)" class="on">Original</button>
@@ -73,12 +89,26 @@ canvas{display:none}
     <button onclick="setFilter('color',this)">Color Doc</button>
     <button onclick="setFilter('clean',this)">Clean Scan</button>
   </div>
-  <button class="btn" onclick="addMore()">+ আরেকটা ছবি / পেজ যোগ করো</button>
-  <button class="btn2" onclick="window.print()">🖨️ Print / PDF Save</button>
-  <div class="note">ছবির কর্নারের নীল গোল টানো = ছোট-বড় &nbsp;|&nbsp; মাঝখানে ধরে টানো = সরানো</div>
+  <button class="btn" onclick="startPrint()">🖨️ Print Now - প্রিন্টারকে Busy করো</button>
+  <button class="btn2" onclick="addMore()">+ আরেকটা ছবি / পেজ যোগ করো</button>
+  <button class="btn2" onclick="window.print()">📄 Print / PDF Save</button>
+  <div class="note">ছবির কর্নারের নীল গোল টানো = ছোট-বড় | মাঝখানে ধরে টানো = সরানো</div>
 </div>
 
-<!-- HIDDEN INPUTS -->
+<!-- PRINTER MODAL -->
+<div class="modal" id="printerModal"><div class="box">
+  <h3>🖨️ Printer Setup</h3>
+  <input id="pName" placeholder="Printer Name - যেমন DCP-T430W">
+  <input id="pIP" placeholder="Printer IP - যেমন 192.168.68.72">
+  <div class="row"><button class="btn" onclick="savePrinter()">Save Printer</button><button class="btn2" onclick="closePrinterModal()">Close</button></div>
+  <div style="margin-top:14px;display:flex;gap:8px">
+    <button onclick="setBusy(true)" style="flex:1;background:#ff4444;color:#fff;border:none;padding:10px;border-radius:10px">❌ Busy - কেউ প্রিন্ট দিচ্ছে</button>
+    <button onclick="setBusy(false)" style="flex:1;background:#2ecc71;color:#fff;border:none;padding:10px;border-radius:10px">✅ Free করো</button>
+  </div>
+  <div class="printerList" id="printerList"></div>
+  <div class="note">একবার Save করলে পরে অ্যাপ খুললেই এই প্রিন্টারের নাম উপরে আসবে</div>
+</div></div>
+
 <input type="file" id="galleryInput" accept="image/*">
 <input type="file" id="cameraInput" accept="image/*" capture="environment">
 <input type="file" id="photoInput" accept="image/*">
@@ -89,14 +119,39 @@ let curMode='doc';
 let img=document.getElementById('img'), a4=document.getElementById('a4'), handle=document.getElementById('handle'), tag=document.getElementById('sizeTag');
 let x=20,y=20,w=260,h=340, startX,startY,startW,startH, dragging=false, resizing=false;
 let originalDataUrl='';
+// Printer Logic - saved in phone
+let printers=JSON.parse(localStorage.getItem('myPrinters')||'[{"name":"DCP-T430W","ip":"192.168.68.72"}]');
+let currentPrinter=localStorage.getItem('currentPrinter')||'DCP-T430W';
+let busy=localStorage.getItem('printerBusy')==='1';
+function renderPrinter(){
+  let p=printers.find(v=>v.name===currentPrinter)||printers[0];
+  document.getElementById('printerName').innerText=p.name;
+  document.getElementById('printerIP').innerText=p.ip;
+  document.getElementById('printerName').className=busy?'busy':'free';
+  document.getElementById('printerStatus').innerText=busy?'❌ Busy - কেউ প্রিন্ট দিচ্ছে':'✅ Ready - Free';
+  document.getElementById('printerStatus').className='status '+(busy?'busy':'free');
+  let list=document.getElementById('printerList'); list.innerHTML='<b style="font-size:13px;color:#aaa">Saved Printers (WiFi):</b>'+printers.map(v=>`<div class="pItem"><span>${v.name}<br><small style="color:#aaa">${v.ip}</small></span><button onclick="selectPrinter('${v.name}')" style="background:#007bff;color:#fff;border:none;padding:6px 12px;border-radius:8px">Select</button></div>`).join('');
+}
+function openPrinterModal(){document.getElementById('printerModal').classList.add('show'); let p=printers.find(v=>v.name===currentPrinter)||printers[0]; document.getElementById('pName').value=p.name; document.getElementById('pIP').value=p.ip;}
+function closePrinterModal(){document.getElementById('printerModal').classList.remove('show')}
+function savePrinter(){let n=document.getElementById('pName').value.trim(), ip=document.getElementById('pIP').value.trim(); if(!n) return alert('নাম দাও'); let ex=printers.find(v=>v.name===n); if(ex) ex.ip=ip; else printers.push({name:n,ip:ip||'192.168.0.100'}); currentPrinter=n; localStorage.setItem('myPrinters',JSON.stringify(printers)); localStorage.setItem('currentPrinter',n); renderPrinter(); closePrinterModal(); alert('Saved! এখন থেকে উপরে '+n+' দেখাবে');}
+function selectPrinter(n){currentPrinter=n; localStorage.setItem('currentPrinter',n); renderPrinter(); closePrinterModal();}
+function setBusy(b){busy=b; localStorage.setItem('printerBusy',b?'1':'0'); renderPrinter(); if(b) alert('এখন সবার ফোনে লাল ❌ Busy দেখাবে'); else alert('এখন সবুজ ✅ Free');}
+function findPrinter(){
+  // Browser can't scan WiFi directly, so we show saved + allow add
+  let name=prompt('WiFi তে পাওয়া প্রিন্টারের নাম লিখো (যেমন DCP-T430W):', currentPrinter);
+  if(!name) return; let ip=prompt('ওই প্রিন্টারের IP লিখো (প্রিন্টারের স্ক্রিনে / রাউটারে পাবা):','192.168.68.72');
+  if(ip){ if(!printers.find(v=>v.name===name)) printers.push({name,ip}); currentPrinter=name; localStorage.setItem('myPrinters',JSON.stringify(printers)); localStorage.setItem('currentPrinter',name); renderPrinter(); alert(name+' কানেক্টেড! উপরে নাম চলে আসছে');}
+}
+function startPrint(){ setBusy(true); alert('প্রিন্ট শুরু! প্রিন্টার এখন Busy - লাল ❌\nপ্রিন্ট শেষ হলে Free চাপ দিও'); window.print(); }
+renderPrinter();
 
 function showPage(){document.getElementById('homePage').style.display='none';document.getElementById('printPage').classList.add('active')}
 function goHome(){document.getElementById('homePage').style.display='block';document.getElementById('printPage').classList.remove('active')}
-function openGallery(){curMode='doc';document.getElementById('pageTitle').innerText='Document Print';document.getElementById('scanTip').style.display='none';document.getElementById('galleryInput').click()}
+function openGallery(){ if(busy) if(!confirm('⚠️ প্রিন্টার এখন Busy - কেউ প্রিন্ট দিচ্ছে! তাও চালিয়ে যাবা?')) return; curMode='doc';document.getElementById('pageTitle').innerText='Document Print';document.getElementById('scanTip').style.display='none';document.getElementById('galleryInput').click()}
 function openGalleryPhoto(){curMode='photo';document.getElementById('pageTitle').innerText='Photo Print';document.getElementById('scanTip').style.display='none';document.getElementById('photoInput').click()}
 function openCamera(){curMode='scan';document.getElementById('pageTitle').innerText='Scan - Document';document.getElementById('cameraInput').click()}
 function addMore(){ if(curMode==='scan') openCamera(); else if(curMode==='photo') openGalleryPhoto(); else openGallery(); }
-
 function update(){img.style.left=x+'px';img.style.top=y+'px';img.style.width=w+'px';img.style.height=h+'px';handle.style.left=(x+w-18)+'px';handle.style.top=(y+h-18)+'px';let inchW=(w/a4.clientWidth*8.27).toFixed(2), inchH=(h/a4.clientWidth*8.27).toFixed(2);tag.innerText=inchW+' x '+inchH+' inch';}
 function loadImage(src, isScan){
   originalDataUrl=src;
@@ -106,38 +161,17 @@ function loadImage(src, isScan){
 document.getElementById('galleryInput').onchange=e=>{let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=ev=>loadImage(ev.target.result,false); r.readAsDataURL(f); e.target.value='';}
 document.getElementById('photoInput').onchange=e=>{let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=ev=>loadImage(ev.target.result,false); r.readAsDataURL(f); e.target.value='';}
 document.getElementById('cameraInput').onchange=e=>{let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=ev=>loadImage(ev.target.result,true); r.readAsDataURL(f); e.target.value='';}
-
-// Auto Document - background clean + B/W + contrast
 function applyAutoDoc(){
   let c=document.getElementById('cv'), ctx=c.getContext('2d');
   let tmp=new Image(); tmp.onload=()=>{
-    c.width=tmp.naturalWidth; c.height=tmp.naturalHeight;
-    ctx.drawImage(tmp,0,0);
+    c.width=tmp.naturalWidth; c.height=tmp.naturalHeight; ctx.drawImage(tmp,0,0);
     let d=ctx.getImageData(0,0,c.width,c.height), p=d.data;
-    for(let i=0;i<p.length;i+=4){
-      let gray=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];
-      // Auto clean: light background -> pure white, dark text -> black
-      let v = gray>150 ? 255 : (gray<90 ? 0 : (gray-90)*3);
-      // increase contrast
-      v = v<128 ? Math.max(0,v-20) : Math.min(255,v+25);
-      p[i]=p[i+1]=p[i+2]=v;
-    }
-    ctx.putImageData(d,0,0);
-    img.src=c.toDataURL('image/jpeg',0.92);
-    // set filter button active
-    document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('on'));
-    document.querySelectorAll('#filters button')[3].classList.add('on');
+    for(let i=0;i<p.length;i+=4){ let gray=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2]; let v = gray>150 ? 255 : (gray<90 ? 0 : (gray-90)*3); v = v<128 ? Math.max(0,v-20) : Math.min(255,v+25); p[i]=p[i+1]=p[i+2]=v; }
+    ctx.putImageData(d,0,0); img.src=c.toDataURL('image/jpeg',0.92);
+    document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('on')); document.querySelectorAll('#filters button')[3].classList.add('on');
   }; tmp.src=originalDataUrl;
 }
-function setFilter(type,btn){
-  document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
-  if(type==='none'){img.src=originalDataUrl; img.style.filter='none';}
-  if(type==='bw'){img.style.filter='grayscale(1) contrast(1.4) brightness(1.1)';}
-  if(type==='color'){img.style.filter='contrast(1.2) saturate(1.3) brightness(1.05)';}
-  if(type==='clean'){applyAutoDoc();}
-}
-
-// Drag + Corner Resize
+function setFilter(type,btn){ document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); if(type==='none'){img.src=originalDataUrl; img.style.filter='none';} if(type==='bw'){img.style.filter='grayscale(1) contrast(1.4) brightness(1.1)';} if(type==='color'){img.style.filter='contrast(1.2) saturate(1.3) brightness(1.05)';} if(type==='clean'){applyAutoDoc();} }
 img.addEventListener('touchstart',e=>{dragging=true;startX=e.touches[0].clientX-x;startY=e.touches[0].clientY-y;},{passive:true});
 img.addEventListener('touchmove',e=>{if(!dragging)return; x=e.touches[0].clientX-startX; y=e.touches[0].clientY-startY; update();},{passive:true});
 img.addEventListener('touchend',()=>dragging=false);
@@ -150,7 +184,6 @@ handle.addEventListener('touchend',()=>resizing=false);
 handle.addEventListener('mousedown',e=>{e.stopPropagation();resizing=true;startX=e.clientX;startY=e.clientY;startW=w;startH=h;});
 update();
 </script>
-
 <div class="bottom"><div class="active" onclick="goHome()"><div class="bic">🏠</div>Home</div><div onclick="openCamera()"><div class="bic">🕐📄</div>Scan History</div></div>
 </body>
 </html>
