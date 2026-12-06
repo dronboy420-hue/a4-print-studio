@@ -1,16 +1,23 @@
-
 {
   "name": "A4 Print Studio",
-  "short_name": "A4 Print",
+  "short_name": "Print Studio",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0a0e1a",
+  "theme_color": "#0a0e1a",
+  "description": "Brother DCP-T430W Print Studio",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/337/337946.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/2309/2309201.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2309/2309201.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
