@@ -5,141 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>A4 Print Studio</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#1e2a4a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:#0f172a;color:#fff;padding:10px;padding-bottom:20px}
-h1{text-align:center;font-size:20px;margin:6px 0 2px}
-p.sub{text-align:center;color:#94a3b8;margin:0 0 12px;font-size:12px}
+*{box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#000;color:#fff;padding-bottom:80px}
+.top{background:#1e2a4a;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:24px;margin:0;font-style:italic;font-weight:700}
+.top .icons{font-size:26px;display:flex;gap:18px}
+.printer{background:#1a1a1a;margin:18px 14px;border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center}
+.printer img{width:80px}
+.printer b{font-size:18px;font-style:italic}
+.printer span{color:#aaa;font-size:13px}
+.printer .up{margin-left:auto;color:#facc15;font-size:22px}
+.dots{text-align:center;color:#666;font-size:18px}
+.dots b{color:#6d7cff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:18px 14px;text-align:center}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:4px 14px;text-align:center}
+.item{padding:10px;cursor:pointer;border-radius:14px}
+.item:active{background:#222}
+.item .ic{font-size:58px;line-height:1}
+.item p{margin:8px 0 0;font-size:13px;font-style:italic}
+.line{height:1px;background:#222;margin:10px 14px}
+.cust{text-align:center;margin:18px 0}
+.cust span{background:#1a1a1a;padding:12px 28px;border-radius:22px;color:#7c8cff;font-style:italic;font-weight:700;letter-spacing:1px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#1a1a1a;display:flex;padding:10px 0 18px}
+.bottom div{flex:1;text-align:center;font-size:12px;color:#888;font-style:italic}
+.bottom div.on{color:#7c8cff}
+.bottom .ic{font-size:24px;font-style:normal}
+/* EDITOR PAGE */
+#editor{display:none;padding:10px;background:#000}
 .card{background:#1e293b;border-radius:16px;padding:12px;margin-bottom:10px}
 .btn{width:100%;padding:13px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer}
-.green{background:#16a34a;color:#fff}
-.blue{background:#2563eb;color:#fff;margin-top:8px}
-.red{background:#ef4444;color:#fff;margin-top:8px}
+.green{background:#16a34a;color:#fff}.blue{background:#2563eb;color:#fff;margin-top:8px}.red{background:#ef4444;color:#fff;margin-top:8px}.gray{background:#334155;color:#fff;margin-top:8px}
 #info{text-align:center;background:#0f172a;border:1px solid #334155;padding:10px;border-radius:12px;font-size:15px;font-weight:800;margin-bottom:10px}
 #info span{color:#4ade80}
 #wrap{background:#334155;padding:10px;border-radius:16px}
-#A4{position:relative;width:100%;aspect-ratio:210/297;background:#fff;overflow:hidden;touch-action:none;box-shadow:0 4px 20px #0008}
-.item{position:absolute;touch-action:none;border:2px solid #2563eb}
-.item img{width:100%;height:100%;display:block;pointer-events:none;object-fit:fill}
-.item .handle{position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;background:#2563eb;border:3px solid #fff;border-radius:50%;cursor:nwse-resize;z-index:10}
-.item .del{position:absolute;left:-10px;top:-10px;width:24px;height:24px;background:#ef4444;color:#fff;border-radius:50%;text-align:center;line-height:22px;font-size:16px;z-index:10}
-.item .sizeTag{position:absolute;left:0;top:-22px;background:#2563eb;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;white-space:nowrap}
-.hint{color:#94a3b8;font-size:12px;text-align:center;margin-top:8px}
+#A4{position:relative;width:100%;aspect-ratio:210/297;background:#fff;overflow:hidden;touch-action:none}
+.it{position:absolute;touch-action:none;border:2px solid #2563eb}
+.it img{width:100%;height:100%;display:block;pointer-events:none;object-fit:fill}
+.it .handle{position:absolute;right:-12px;bottom:-12px;width:28px;height:28px;background:#2563eb;border:3px solid #fff;border-radius:50%;z-index:10}
+.it .del{position:absolute;left:-10px;top:-10px;width:24px;height:24px;background:#ef4444;color:#fff;border-radius:50%;text-align:center;line-height:22px;font-size:16px;z-index:10}
+.it .sizeTag{position:absolute;left:0;top:-22px;background:#2563eb;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;white-space:nowrap}
 </style>
 </head>
 <body>
-<h1>📸 A4 Print Studio</h1>
-<p class="sub">ছবি / PDF A4 পেজে বসিয়ে প্রিন্ট করো</p>
 
-<div class="card">
-<label><b>1. গ্যালারি থেকে সিলেক্ট করো</b></label>
-<input type="file" id="fileInput" accept="image/*,.pdf" multiple style="width:100%;margin-top:8px;background:#fff;color:#000;padding:10px;border-radius:10px">
-<div class="hint">ছবি, PDF - সব আসবে। একসাথে অনেকগুলো দিতে পারবা।</div>
+<!-- HOME PAGE - ছবির মতো -->
+<div id="home">
+<div class="top"><h1>Home</h1><div class="icons"><span>🖨️</span><span>⚙️</span></div></div>
+<div class="printer"><img src="https://cdn-icons-png.flaticon.com/512/2798/2798009.png"><div><b>DCP-T430W</b><br><span>192.168.68.72</span></div><div class="up">⬆️</div></div>
+<div class="dots">‹ &nbsp; <b>●</b> ● &nbsp; ›</div>
+
+<div class="grid">
+<div class="item" onclick="openEditor('document')"><div class="ic">🖨️📄</div><p>Document Print</p></div>
+<div class="item" onclick="openEditor('photo')"><div class="ic">🖨️🖼️</div><p>Photo Print</p></div>
+</div>
+<div class="line"></div>
+<div class="grid3">
+<div class="item" onclick="openEditor('scan')"><div class="ic">📠</div><p>Scan</p></div>
+<div class="item" onclick="openEditor('copy')"><div class="ic">📑</div><p>Copy</p></div>
+<div class="item" onclick="alert('Maintenance - প্রিন্টার পরিষ্কার করার অপশন')"><div class="ic">🎨🧹</div><p>Maintenance</p></div>
+</div>
+<div class="grid3">
+<div class="item" onclick="alert('Machine Support Site')"><div class="ic">❓📋</div><p>Machine Support Site</p></div>
+</div>
+<div class="cust"><span>CUSTOMISE</span></div>
 </div>
 
-<div id="info">সিলেক্ট করো: <span id="curSize">- ইঞ্চি</span><br><small style="color:#94a3b8;font-weight:400">A4 = 8.27 x 11.69 ইঞ্চি</small></div>
-
-<div id="wrap"><div id="A4"><div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে<br>কর্নার ধরে ছোট-বড় করো</div></div></div>
-
+<!-- EDITOR PAGE - A4 -->
+<div id="editor">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:8px 0" id="editTitle">Photo Print</h2><button onclick="goHome()" style="background:#334155;color:#fff;border:0;padding:8px 14px;border-radius:10px">← Back</button></div>
+<div class="card"><b>গ্যালারি থেকে সিলেক্ট করো</b><input type="file" id="fileInput" accept="image/*,.pdf" multiple style="width:100%;margin-top:8px;background:#fff;color:#000;padding:10px;border-radius:10px"></div>
+<div id="info">সাইজ: <span id="curSize">- ইঞ্চি</span><br><small style="color:#94a3b8;font-weight:400">A4 = 8.27 x 11.69 ইঞ্চি | কর্নার ধরে ছোট-বড় করো</small></div>
+<div id="wrap"><div id="A4"><div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে</div></div></div>
 <button class="btn green" onclick="downloadPNG()">⬇️ Download PNG (A4)</button>
 <button class="btn blue" onclick="window.print()">🖨️ Print / PDF Save</button>
 <button class="btn red" onclick="clearAll()">🗑️ সব মুছো</button>
+<button class="btn gray" onclick="goHome()">🏠 Home এ ফিরো</button>
+</div>
+
+<div class="bottom"><div class="on" onclick="goHome()"><div class="ic">🏠</div>Home</div><div onclick="alert('Scan History খালি')"><div class="ic">🕘📄</div>Scan History</div></div>
 
 <script>
-const A4=document.getElementById('A4');
-const curSize=document.getElementById('curSize');
-const A4_W_INCH=8.27, A4_H_INCH=11.69;
-let z=10, selected=null;
-
-document.getElementById('fileInput').onchange=async(e)=>{
-  for(let f of e.target.files){
-    if(f.type==='application/pdf'){ await addPDF(f); }
-    else { let r=new FileReader(); r.onload=ev=>addImage(ev.target.result); r.readAsDataURL(f); }
-  }
-};
-async function addPDF(file){
-  let buf=await file.arrayBuffer();
-  let pdf=await pdfjsLib.getDocument({data:buf}).promise;
-  let page=await pdf.getPage(1);
-  let vp=page.getViewport({scale:2});
-  let c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
-  await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-  addImage(c.toDataURL('image/png'));
-}
-function addImage(src){
-  // পুরানো placeholder মুছো
-  if(A4.querySelector('div') && !A4.querySelector('.item')) A4.innerHTML='';
-  let d=document.createElement('div'); d.className='item';
-  d.style.left='10%'; d.style.top='10%'; d.style.width='80%'; d.style.height='40%'; d.style.zIndex=++z;
-  d.innerHTML=`<div class="sizeTag"></div><div class="del">×</div><img src="${src}"><div class="handle"></div>`;
-  A4.appendChild(d);
-  select(d); updateTag(d);
-  makeDraggable(d);
-}
-function select(d){
-  document.querySelectorAll('.item').forEach(x=>x.style.borderColor='#2563eb');
-  d.style.borderColor='#f59e0b'; selected=d; updateInfo(d);
-}
-function updateTag(d){
-  let wIn=(parseFloat(d.style.width)/100*A4_W_INCH).toFixed(2);
-  let hIn=(parseFloat(d.style.height)/100*A4_H_INCH).toFixed(2);
-  d.querySelector('.sizeTag').textContent=wIn+'\" x '+hIn+'\" ইঞ্চি';
-  return [wIn,hIn];
-}
+const A4=document.getElementById('A4'), curSize=document.getElementById('curSize');
+const AW=8.27, AH=11.69; let z=10;
+function openEditor(t){ document.getElementById('home').style.display='none'; document.getElementById('editor').style.display='block'; document.getElementById('editTitle').textContent = t==='photo'?'Photo Print': t==='document'?'Document Print': t==='scan'?'Scan':'Copy'; window.scrollTo(0,0); }
+function goHome(){ document.getElementById('editor').style.display='none'; document.getElementById('home').style.display='block'; }
+document.getElementById('fileInput').onchange=async(e)=>{ for(let f of e.target.files){ if(f.type==='application/pdf'){ await addPDF(f);} else{ let r=new FileReader(); r.onload=ev=>addImage(ev.target.result); r.readAsDataURL(f);} } };
+async function addPDF(file){ let buf=await file.arrayBuffer(); let pdf=await pdfjsLib.getDocument({data:buf}).promise; let page=await pdf.getPage(1); let vp=page.getViewport({scale:2}); let c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise; addImage(c.toDataURL('image/png')); }
+function addImage(src){ if(A4.querySelector('div') && !A4.querySelector('.it')) A4.innerHTML=''; let d=document.createElement('div'); d.className='it'; d.style.left='10%'; d.style.top='10%'; d.style.width='80%'; d.style.height='40%'; d.style.zIndex=++z; d.innerHTML=`<div class="sizeTag"></div><div class="del">×</div><img src="${src}"><div class="handle"></div>`; A4.appendChild(d); select(d); updateTag(d); makeDraggable(d); }
+function select(d){ document.querySelectorAll('.it').forEach(x=>x.style.borderColor='#2563eb'); d.style.borderColor='#f59e0b'; updateInfo(d); }
+function updateTag(d){ let w=(parseFloat(d.style.width)/100*AW).toFixed(2); let h=(parseFloat(d.style.height)/100*AH).toFixed(2); d.querySelector('.sizeTag').textContent=w+'" x '+h+'" ইঞ্চি'; return [w,h]; }
 function updateInfo(d){ let s=updateTag(d); curSize.textContent=s[0]+' x '+s[1]+' ইঞ্চি'; }
-function makeDraggable(d){
-  let handle=d.querySelector('.handle'), del=d.querySelector('.del');
-  del.onclick=(e)=>{e.stopPropagation(); d.remove(); curSize.textContent='- ইঞ্চি';};
-  d.addEventListener('pointerdown',e=>{ select(d); });
-  // Move - ছবির মাঝখান ধরে সরানো
-  let sx,sy,sl,st,mode=false;
-  d.addEventListener('pointerdown',e=>{
-    if(e.target===handle) return;
-    mode=true; sx=e.clientX; sy=e.clientY; sl=parseFloat(d.style.left); st=parseFloat(d.style.top);
-    d.setPointerCapture(e.pointerId);
-  });
-  d.addEventListener('pointermove',e=>{
-    if(!mode) return;
-    let rect=A4.getBoundingClientRect();
-    let nl=sl+(e.clientX-sx)/rect.width*100;
-    let nt=st+(e.clientY-sy)/rect.height*100;
-    d.style.left=Math.max(0,Math.min(90,nl))+'%';
-    d.style.top=Math.max(0,Math.min(90,nt))+'%';
-  });
-  d.addEventListener('pointerup',()=>mode=false);
-  // Resize - কর্নার ধরে ছোট বড়
-  let rx,ry,rw,rh,rmode=false;
-  handle.addEventListener('pointerdown',e=>{
-    e.stopPropagation(); select(d); rmode=true; rx=e.clientX; ry=e.clientY; rw=parseFloat(d.style.width); rh=parseFloat(d.style.height);
-    handle.setPointerCapture(e.pointerId);
-  });
-  handle.addEventListener('pointermove',e=>{
-    if(!rmode) return;
-    let rect=A4.getBoundingClientRect();
-    let nw=rw+(e.clientX-rx)/rect.width*100;
-    let nh=rh+(e.clientY-ry)/rect.height*100;
-    nw=Math.max(5,Math.min(100,nw)); nh=Math.max(5,Math.min(100,nh));
-    d.style.width=nw+'%'; d.style.height=nh+'%';
-    updateInfo(d);
-  });
-  handle.addEventListener('pointerup',()=>rmode=false);
-}
+function makeDraggable(d){ let handle=d.querySelector('.handle'), del=d.querySelector('.del'); del.onclick=e=>{e.stopPropagation(); d.remove();}; d.addEventListener('pointerdown',()=>select(d)); let sx,sy,sl,st,mode=false; d.addEventListener('pointerdown',e=>{ if(e.target===handle) return; mode=true; sx=e.clientX; sy=e.clientY; sl=parseFloat(d.style.left); st=parseFloat(d.style.top); d.setPointerCapture(e.pointerId); }); d.addEventListener('pointermove',e=>{ if(!mode) return; let r=A4.getBoundingClientRect(); d.style.left=Math.max(0,Math.min(90,sl+(e.clientX-sx)/r.width*100))+'%'; d.style.top=Math.max(0,Math.min(90,st+(e.clientY-sy)/r.height*100))+'%'; }); d.addEventListener('pointerup',()=>mode=false); let rx,ry,rw,rh,rm=false; handle.addEventListener('pointerdown',e=>{ e.stopPropagation(); select(d); rm=true; rx=e.clientX; ry=e.clientY; rw=parseFloat(d.style.width); rh=parseFloat(d.style.height); handle.setPointerCapture(e.pointerId); }); handle.addEventListener('pointermove',e=>{ if(!rm) return; let r=A4.getBoundingClientRect(); let nw=Math.max(5,Math.min(100,rw+(e.clientX-rx)/r.width*100)); let nh=Math.max(5,Math.min(100,rh+(e.clientY-ry)/r.height*100)); d.style.width=nw+'%'; d.style.height=nh+'%'; updateInfo(d); }); handle.addEventListener('pointerup',()=>rm=false); }
 function clearAll(){ A4.innerHTML='<div style="color:#94a3b8;text-align:center;padding-top:45%">ছবি দিলে এখানে আসবে</div>'; curSize.textContent='- ইঞ্চি'; }
-function downloadPNG(){
-  if(!document.querySelector('.item')){alert('আগে ছবি দাও ভাই');return;}
-  // প্রিন্টের জন্য হাই রেজোলিউশন ক্যানভাস
-  let c=document.createElement('canvas'); c.width=1240; c.height=1754;
-  let ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-  document.querySelectorAll('.item').forEach(it=>{
-    let img=it.querySelector('img');
-    let x=parseFloat(it.style.left)/100*c.width, y=parseFloat(it.style.top)/100*c.height;
-    let w=parseFloat(it.style.width)/100*c.width, h=parseFloat(it.style.height)/100*c.height;
-    ctx.drawImage(img,x,y,w,h);
-  });
-  let a=document.createElement('a'); a.download='A4-Print.png'; a.href=c.toDataURL('image/png'); a.click();
-}
+function downloadPNG(){ if(!document.querySelector('.it')){alert('আগে ছবি দাও ভাই');return;} let c=document.createElement('canvas'); c.width=1240; c.height=1754; let ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); document.querySelectorAll('.it').forEach(it=>{ let img=it.querySelector('img'); ctx.drawImage(img,parseFloat(it.style.left)/100*c.width,parseFloat(it.style.top)/100*c.height,parseFloat(it.style.width)/100*c.width,parseFloat(it.style.height)/100*c.height); }); let a=document.createElement('a'); a.download='A4-Print.png'; a.href=c.toDataURL('image/png'); a.click(); }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
