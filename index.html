@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>A4 Print Studio</title>
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
@@ -40,14 +40,11 @@ input{display:none}
 #a4wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
 #a4{width:340px;height:480px;background:#fff;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);touch-action:none}
 #editImg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;touch-action:none}
-.handle{position:absolute;width:32px;height:32px;background:#00ffcc;border:3px solid #fff;border-radius:50%;z-index:10;touch-action:none}
-#h-tl{left:-8px;top:-8px}#h-tr{right:-8px;top:-8px}#h-bl{left:-8px;bottom:-8px}#h-br{right:-8px;bottom:-8px}
 #tools{display:flex;gap:8px;padding:10px;background:#111;flex-wrap:wrap;justify-content:center}
 #tools button{padding:12px 12px;border:none;border-radius:12px;font-weight:bold;font-size:14px}
 #sizeLabel{text-align:center;background:#000;padding:10px 8px;font-size:18px;border-bottom:1px solid #333}
 #sizeLabel b{color:#00ffcc;font-size:22px}
 #sizeLabel small{color:#aaa;font-size:14px}
-/* PASSPORT COPIES BOX - UPORE CHAT BOX ER MOTO */
 #ppCopyRow{display:none;align-items:center;justify-content:center;gap:10px;background:#111;padding:12px;border-bottom:1px solid #222}
 #ppCopyRow span{font-size:17px;font-weight:bold}
 #ppCopyInput{width:80px;height:48px;text-align:center;font-size:24px;font-weight:bold;border:2px solid #ffcc00;border-radius:12px;background:#000;color:#fff;outline:none;display:block}
@@ -56,7 +53,6 @@ input{display:none}
 #passportWrap{flex:1;display:none;align-items:center;justify-content:center;padding:12px;overflow:auto}
 #passportA4{width:340px;height:480px;background:#fff;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);padding:14px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;justify-content:center}
 .pp{width:106px;height:137px;object-fit:cover;border:1px solid #ddd}
-/* DOC COPIES BOX */
 #copyRow{display:flex;align-items:center;justify-content:center;gap:10px;background:#111;padding:12px;border-top:1px solid #222}
 #copyRow span{font-size:17px;font-weight:bold}
 #copySelect{width:90px;height:48px;text-align:center;font-size:20px;font-weight:bold;border:2px solid #00ffcc;border-radius:12px;background:#000;color:#fff;outline:none}
@@ -106,7 +102,6 @@ body *{visibility:hidden}
 <div id="editorTop"><button onclick="closeEditor()">⬅️ Back</button><b id="editorTitle">A4 Preview</b><button onclick="resetImg()">↺ Reset</button></div>
 <div id="sizeLabel">Size: <b id="sizeText">8.27" x 11.69"</b><br><small id="sizeMm">210mm x 297mm - A4 Full</small></div>
 
-<!-- PASSPORT COPIES BOX - UPORE -->
 <div id="ppCopyRow">
 <span>🪪 কত পিস?</span>
 <button class="ppBtn" onclick="changePp(-1)">−</button>
@@ -116,11 +111,10 @@ body *{visibility:hidden}
 </div>
 <p id="ppLabel" style="display:none;text-align:center;color:#ffcc00;padding:6px 0;font-size:14px">✅ 1 পিস পাসপোর্ট ছবি দেখতেছো</p>
 
-<div id="a4wrap"><div id="a4"><img id="editImg"><div class="handle" id="h-tl"></div><div class="handle" id="h-tr"></div><div class="handle" id="h-bl"></div><div class="handle" id="h-br"></div></div></div>
+<div id="a4wrap"><div id="a4"><img id="editImg"></div></div>
 <div id="passportWrap"><div id="passportA4"></div></div>
-<p style="text-align:center;color:#aaa;padding:0 10px 6px" id="hint">👆 Drag green corners to resize</p>
+<p style="text-align:center;color:#aaa;padding:0 10px 6px" id="hint">👆 2 আঙ্গুল দিয়ে চিমটি দাও - বড় / ছোট হবে</p>
 
-<!-- DOCUMENT COPIES BOX - NICHE -->
 <div id="copyRow">
 <span>🖨️ কত পিস?</span>
 <button class="copyBtn" onclick="changeCopy(-1)">−</button>
@@ -158,37 +152,88 @@ body *{visibility:hidden}
 let img=document.getElementById('editImg');
 let a4=document.getElementById('a4');
 let mode='a4'; let camMode='scan';
-let startX,startY,startW,startH,startL,startT,dragMode=null,activeHandle=null;
-let currentSrc='';
-let copies=1;
-let ppCopies=1;
+let currentSrc=''; let copies=1; let ppCopies=1;
 
-// PASSPORT COPIES - UPORE BOX
-function changePp(d){
-let inp=document.getElementById('ppCopyInput');
-let v=parseInt(inp.value)||1; v+=d; if(v<1) v=1; if(v>20) v=20;
-inp.value=v; updatePassportCopies();
+// PINCH ZOOM - 2 ANGUL DIYE BORO / CHOTO
+let pointers=new Map();
+let pinchStartDist=0, pinchStartW=0, pinchStartH=0, pinchStartL=0, pinchStartT=0;
+let singleStartX=0, singleStartY=0, singleStartL=0, singleStartT=0;
+let pinchCenterStartX=0, pinchCenterStartY=0;
+
+function getDist(p1,p2){ return Math.hypot(p2.x-p1.x, p2.y-p1.y); }
+
+a4.addEventListener('pointerdown', e=>{
+a4.setPointerCapture(e.pointerId);
+pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+if(pointers.size===1){
+singleStartX=e.clientX; singleStartY=e.clientY; singleStartL=img.offsetLeft; singleStartT=img.offsetTop;
 }
+if(pointers.size===2){
+let pts=[...pointers.values()];
+pinchStartDist=getDist(pts[0],pts[1]);
+pinchStartW=img.offsetWidth; pinchStartH=img.offsetHeight;
+pinchStartL=img.offsetLeft; pinchStartT=img.offsetTop;
+pinchCenterStartX=(pts[0].x+pts[1].x)/2;
+pinchCenterStartY=(pts[0].y+pts[1].y)/2;
+}
+});
+a4.addEventListener('pointermove', e=>{
+if(!pointers.has(e.pointerId)) return;
+pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+if(pointers.size===1){
+// 1 ANGUL - SORANO
+img.style.left=(singleStartL + e.clientX - singleStartX)+'px';
+img.style.top=(singleStartT + e.clientY - singleStartY)+'px';
+}
+if(pointers.size===2){
+// 2 ANGUL - PINCH ZOOM
+let pts=[...pointers.values()];
+let newDist=getDist(pts[0],pts[1]);
+if(pinchStartDist===0) return;
+let scale=newDist/pinchStartDist;
+let nw=pinchStartW*scale;
+let nh=pinchStartH*scale;
+// Passport hole ratio lock
+if(mode==='passport'){ nh=nw/35*45; }
+// Limit - khub choto / khub boro hobe na
+if(nw<40) {nw=40; nh=mode==='passport'?nw/35*45:nh;}
+if(nw>1200) {nw=1200; nh=mode==='passport'?nw/35*45:nh;}
+// Center dhore boro hobe
+let centerX=pinchStartL + pinchStartW/2;
+let centerY=pinchStartT + pinchStartH/2;
+img.style.width=nw+'px';
+img.style.height=nh+'px';
+img.style.left=(centerX - nw/2)+'px';
+img.style.top=(centerY - nh/2)+'px';
+updateSize();
+}
+});
+function endPointer(e){
+pointers.delete(e.pointerId);
+if(pointers.size<2) pinchStartDist=0;
+if(pointers.size===1){
+let pt=[...pointers.values()][0];
+singleStartX=pt.x; singleStartY=pt.y; singleStartL=img.offsetLeft; singleStartT=img.offsetTop;
+}
+}
+a4.addEventListener('pointerup', endPointer);
+a4.addEventListener('pointercancel', endPointer);
+
+function changePp(d){let inp=document.getElementById('ppCopyInput'); let v=parseInt(inp.value)||1; v+=d; if(v<1)v=1; if(v>20)v=20; inp.value=v; updatePassportCopies();}
 function updatePassportCopies(){
-let v=parseInt(document.getElementById('ppCopyInput').value)||1;
-if(v<1) v=1; if(v>20) v=20; ppCopies=v;
+let v=parseInt(document.getElementById('ppCopyInput').value)||1; if(v<1)v=1; if(v>20)v=20; ppCopies=v;
 document.getElementById('ppLabel').innerText='✅ '+v+' পিস পাসপোর্ট ছবি দেখতেছো - A4 তে '+v+' টাই বসবে';
 let box=document.getElementById('passportA4');
-if(document.getElementById('passportWrap').style.display==='flex'){
-box.innerHTML='';
-for(let i=0;i<v;i++){let im=document.createElement('img'); im.src=currentSrc; im.className='pp'; box.appendChild(im);}
-}
+if(document.getElementById('passportWrap').style.display==='flex'){ box.innerHTML=''; for(let i=0;i<v;i++){let im=document.createElement('img'); im.src=currentSrc; im.className='pp'; box.appendChild(im);} }
 }
 function showPassportGrid(){
 let box=document.getElementById('passportA4'); box.innerHTML='';
 for(let i=0;i<ppCopies;i++){let im=document.createElement('img'); im.src=currentSrc; im.className='pp'; box.appendChild(im);}
-document.getElementById('a4wrap').style.display='none';
-document.getElementById('passportWrap').style.display='flex';
+document.getElementById('a4wrap').style.display='none'; document.getElementById('passportWrap').style.display='flex';
 document.getElementById('sizeText').innerText='1.38" x 1.77"';
 document.getElementById('sizeMm').innerText=ppCopies+' পিস Passport - 35mm x 45mm each';
 document.getElementById('hint').innerText='✅ A4 তে '+ppCopies+' টা পাসপোর্ট ছবি বসছে। উপরে বক্সে সংখ্যা বদলাও।';
 }
-// DOC COPIES
 function getCopies(){
 let sel=document.getElementById('copySelect'); let inp=document.getElementById('copyInput');
 if(sel.value==='custom'){ copies=parseInt(inp.value)||1; } else{ copies=parseInt(sel.value)||1; }
@@ -231,7 +276,7 @@ document.getElementById('editorTitle').innerText='Passport Size - 35mm x 45mm';
 document.getElementById('btnPass').style.display='block';
 document.getElementById('btnSingle').style.display='block';
 document.getElementById('btnFit').innerText='📄 Fit to A4';
-document.getElementById('hint').innerText='👆 উপরে বক্সে কত পিস লিখবা, তারপর A4 তে দেখো তে চাপ দাও';
+document.getElementById('hint').innerText='👆 2 আঙ্গুল দিয়ে চিমটি দাও - বড় / ছোট হবে। 1 আঙ্গুল দিয়ে সরাও।';
 document.getElementById('ppCopyRow').style.display='flex';
 document.getElementById('ppLabel').style.display='block';
 document.getElementById('ppCopyInput').value=1; ppCopies=1;
@@ -242,7 +287,7 @@ document.getElementById('editorTitle').innerText='Document Print - A4';
 document.getElementById('btnPass').style.display='none';
 document.getElementById('btnSingle').style.display='none';
 document.getElementById('btnFit').innerText='📄 Fit to A4';
-document.getElementById('hint').innerText='👆 Drag green corners to resize - Upor e inch dekhbe';
+document.getElementById('hint').innerText='👆 2 আঙ্গুল দিয়ে চিমটি দাও - বড় / ছোট হবে। 1 আঙ্গুল দিয়ে সরাও।';
 document.getElementById('ppCopyRow').style.display='none';
 document.getElementById('ppLabel').style.display='none';
 img.src=src; setTimeout(()=>{fitA4(); updateSize();},50);
@@ -255,7 +300,6 @@ function resetImg(){if(mode==='passport') singlePassport(); else fitA4(); docume
 function doPrint(){
 let printArea=document.getElementById('printArea'); printArea.innerHTML='';
 if(mode==='passport' && document.getElementById('passportWrap').style.display==='flex'){
-// Passport grid print - ppCopies ta print hobe
 let page=document.createElement('div'); page.className='printPage';
 page.style.display='flex'; page.style.flexWrap='wrap'; page.style.gap='8px'; page.style.padding='10mm'; page.style.justifyContent='center';
 for(let i=0;i<ppCopies;i++){let im=document.createElement('img'); im.src=currentSrc; im.style.width='35mm'; im.style.height='45mm'; im.style.objectFit='cover'; page.appendChild(im);}
@@ -277,25 +321,6 @@ document.getElementById('doc').addEventListener('change',function(){handleFile(t
 document.getElementById('photo').addEventListener('change',function(){handleFile(this,'passport');});
 document.getElementById('copy').addEventListener('change',function(){handleFile(this,'a4');});
 function handleFile(input,m){if(!input.files.length) return; let f=input.files[0]; if(f.type.startsWith('image/')){let r=new FileReader(); r.onload=e=>openEditor(e.target.result,m); r.readAsDataURL(f);} else{alert('PDF: '+f.name);} input.value='';}
-img.addEventListener('pointerdown',e=>{dragMode='move'; startX=e.clientX; startY=e.clientY; startL=img.offsetLeft; startT=img.offsetTop; img.setPointerCapture(e.pointerId);});
-img.addEventListener('pointermove',e=>{if(dragMode!=='move')return; img.style.left=(startL+e.clientX-startX)+'px'; img.style.top=(startT+e.clientY-startY)+'px';});
-img.addEventListener('pointerup',()=>dragMode=null);
-document.querySelectorAll('.handle').forEach(h=>{
-h.addEventListener('pointerdown',e=>{e.stopPropagation(); activeHandle=h.id; startX=e.clientX; startY=e.clientY; startW=img.offsetWidth; startH=img.offsetHeight; startL=img.offsetLeft; startT=img.offsetTop; h.setPointerCapture(e.pointerId);});
-h.addEventListener('pointermove',e=>{
-if(!activeHandle) return;
-let dx=e.clientX-startX, dy=e.clientY-startY;
-let nw=startW, nh=startH, nl=startL, nt=startT;
-if(activeHandle==='h-br'){nw=startW+dx; nh=startH+dy;}
-if(activeHandle==='h-bl'){nw=startW-dx; nh=startH+dy; nl=startL+dx;}
-if(activeHandle==='h-tr'){nw=startW+dx; nh=startH-dy; nt=startT+dy;}
-if(activeHandle==='h-tl'){nw=startW-dx; nh=startH-dy; nl=startL+dx; nt=startT+dy;}
-if(mode==='passport'){nh=nw/35*45;}
-img.style.width=nw+'px'; img.style.height=nh+'px'; img.style.left=nl+'px'; img.style.top=nt+'px';
-updateSize();
-});
-h.addEventListener('pointerup',()=>activeHandle=null);
-});
 let stream=null;
 async function openCam(type){
 camMode=type||'scan';
