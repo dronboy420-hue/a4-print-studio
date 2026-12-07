@@ -3,47 +3,133 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A4 Print Studio</title>
-<link rel="manifest" href="manifest.json">
+<title>এ৪ প্রিন্ট স্টুডিও</title>
 <meta name="theme-color" content="#000000">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#000;color:#fff;padding:16px}
-h1{font-size:28px;margin:10px 0}
-h1 span{color:#00ffcc}
-p{color:#aaa;margin-bottom:20px}
-.card{background:#111;border:1px solid #222;border-radius:16px;padding:20px;margin-bottom:14px}
-.card h2{font-size:20px;margin-bottom:6px}
-.card p{font-size:14px}
-.btn{display:block;text-align:center;background:#00ffcc;color:#000;font-weight:bold;padding:14px;border-radius:12px;margin-top:12px;text-decoration:none}
-.btn2{background:#fff}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;margin-top:10px}
+body{background:#000;color:#fff;padding-bottom:90px}
+.top{background:#0a2a5e;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:32px}
+.printer{background:#111;border-radius:24px;padding:16px;margin:16px;display:flex;gap:14px;align-items:center}
+.picon{width:110px;height:110px;background:#1e9ef0;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:64px}
+.printer h2{font-size:28px;font-style:italic}
+.printer p{color:#aaa;font-size:19px;margin:4px 0}
+.badge{display:inline-block;background:#0a3d1a;color:#00ff66;padding:5px 12px;border-radius:20px;font-weight:bold}
+.find{text-align:center}
+.find span{background:#151515;padding:10px 22px;border-radius:30px;color:#999;display:inline-block}
+.dots{text-align:center;color:#555;margin:10px 0}.dots b{color:#7a6cff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 14px}
+.card{background:#111;border-radius:22px;padding:18px 10px;text-align:center}
+.card .icon{width:105px;height:105px;border-radius:24px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:56px}
+.blue{background:linear-gradient(#2aa5e8,#0077cc)}.orange{background:linear-gradient(#ff9a3d,#ff5e7a)}
+.card h3{font-size:21px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:16px 14px}
+.card2{background:#111;border-radius:20px;padding:14px 6px;text-align:center}
+.card2 .icon{width:72px;height:72px;border-radius:18px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:38px}
+.teal{background:linear-gradient(#00c9a7,#009688)}.purple{background:linear-gradient(#b07bff,#7a3cff)}.yellow{background:linear-gradient(#ffcc00,#ff9900)}
+.card2 h4{font-size:18px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #222}
+.bottom div{text-align:center;color:#aaa}.bottom .active{color:#8a7bff}.bottom span{font-size:28px;display:block}
+input{display:none}
+#cam{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
+#cam video{width:100%;flex:1;object-fit:cover}
+.frame{position:absolute;top:12%;left:8%;right:8%;bottom:22%;border:3px solid #00ffcc;border-radius:12px;pointer-events:none}
+#cam button{padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:12px;margin:10px}
+#result{position:fixed;inset:0;background:#000;z-index:101;display:none;flex-direction:column;padding:14px}
+#result img{width:100%;border-radius:12px;border:2px solid #00ffcc}
 </style>
 </head>
 <body>
-<h1>A4 Print <span>Studio</span></h1>
-<p>Document & Photo Print - A4 Size</p>
 
-<div class="card">
-<h2>📄 Document Print</h2>
-<p>PDF / Document - A4 - Black & White / Color</p>
-<input type="file" accept=".pdf,.doc,.docx">
-<select><option>Black & White - 2 Taka</option><option>Color - 10 Taka</option></select>
-<a class="btn" href="#" onclick="alert('Order Received!');return false;">Order Now</a>
+<div class="top"><h1>হোম</h1><div style="font-size:28px">🖨️ ⚙️</div></div>
+
+<div class="printer">
+<div class="picon">🖨️</div>
+<div><h2>DCP-T430W</h2><p>192.168.68.72</p><span class="badge">● রেডি - ফ্রি</span></div>
+<div style="margin-left:auto;font-size:22px">↗️</div>
 </div>
 
-<div class="card">
-<h2>🖼️ Photo Print</h2>
-<p>4R / A4 Photo Print - Glossy / Matte</p>
-<input type="file" accept="image/*">
-<select><option>4R - 15 Taka</option><option>A4 - 40 Taka</option></select>
-<a class="btn btn2" href="#" onclick="alert('Photo Order Received!');return false;">Order Photo</a>
+<div class="find"><span>🔍 ওয়াইফাইতে প্রিন্টার খুঁজুন</span></div>
+<div class="dots">&lt; &nbsp; <b>●</b> ○ &nbsp; &gt;</div>
+
+<div class="grid">
+<div class="card" onclick="document.getElementById('doc').click()">
+<div class="icon blue">📄</div><h3>ডকুমেন্ট প্রিন্ট</h3>
+</div>
+<div class="card" onclick="document.getElementById('photo').click()">
+<div class="icon orange">🖼️</div><h3>ছবি প্রিন্ট</h3>
+</div>
 </div>
 
-<div class="card">
-<h2>📞 Contact</h2>
-<p>WhatsApp / Call করে অর্ডার করুন</p>
-<a class="btn" href="https://wa.me/8800000000000">WhatsApp Order</a>
+<div class="grid3">
+<div class="card2" onclick="openCam()">
+<div class="icon teal">📠</div><h4>স্ক্যান</h4>
 </div>
+<div class="card2" onclick="document.getElementById('copy').click()">
+<div class="icon purple">📄</div><h4>কপি</h4>
+</div>
+<div class="card2" onclick="alert('মেইনটেন্যান্স: কালি চেক, হেড ক্লিন')">
+<div class="icon yellow">🎨</div><h4>মেইনটেন্যান্স</h4>
+</div>
+</div>
+
+<input type="file" id="doc" accept=".pdf,.doc,.docx">
+<input type="file" id="photo" accept="image/*">
+<input type="file" id="copy" accept="image/*">
+
+<div class="bottom">
+<div class="active"><span>🏠</span>হোম</div>
+<div onclick="alert('এখনো কোনো স্ক্যান হিস্টরি নাই')"><span>🕐📄</span>স্ক্যান হিস্টরি</div>
+</div>
+
+<div id="cam">
+<div style="position:relative;flex:1">
+<video id="video" autoplay playsinline></video>
+<div class="frame"></div>
+</div>
+<p style="text-align:center;padding:8px">ডকুমেন্টটি চারকোনার ভিতরে রাখুন</p>
+<button style="background:#00ffcc" onclick="takePhoto()">📸 ছবি তুলুন</button>
+<button style="background:#333;color:#fff" onclick="closeCam()">✖️ বন্ধ করুন</button>
+</div>
+
+<div id="result">
+<h2 style="text-align:center;margin-bottom:10px">ডকুমেন্ট স্ক্যান হয়ে গেছে ✅</h2>
+<img id="scanImg">
+<button style="background:#00ffcc;padding:14px;border:none;border-radius:12px;font-weight:bold;margin-top:12px" onclick="alert('প্রিন্টারে পাঠানো হয়েছে: DCP-T430W')">🖨️ প্রিন্ট করুন</button>
+<button style="background:#333;color:#fff;padding:14px;border:none;border-radius:12px;margin-top:10px" onclick="document.getElementById('result').style.display='none'">⬅️ ফিরে যান</button>
+</div>
+
+<canvas id="canvas" style="display:none"></canvas>
+
+<script>
+let stream=null;
+async function openCam(){
+document.getElementById('cam').style.display='flex';
+try{
+stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+document.getElementById('video').srcObject=stream;
+}catch(e){alert('ক্যামেরা খুলছে না, অনুমতি দিন');document.getElementById('cam').style.display='none';}
+}
+function closeCam(){
+document.getElementById('cam').style.display='none';
+if(stream) stream.getTracks().forEach(t=>t.stop());
+}
+function takePhoto(){
+let v=document.getElementById('video');
+let c=document.getElementById('canvas');
+c.width=v.videoWidth; c.height=v.videoHeight;
+let ctx=c.getContext('2d');
+ctx.filter='grayscale(1) contrast(1.4) brightness(1.1)';
+ctx.drawImage(v,0,0);
+document.getElementById('scanImg').src=c.toDataURL('image/jpeg',0.9);
+closeCam();
+document.getElementById('result').style.display='flex';
+}
+['doc','photo','copy'].forEach(id=>{
+document.getElementById(id).addEventListener('change',function(){
+if(this.files.length) alert('ফাইল সিলেক্ট হইছে: '+this.files[0].name);
+});
+});
+</script>
 </body>
 </html>
