@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>এ৪ প্রিন্ট স্টুডিও</title>
+<title>A4 Print Studio</title>
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230a2a5e'/><text x='50' y='68' font-size='60' text-anchor='middle'>🖨️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230a2a5e'/><text x='50' y='68' font-size='60' text-anchor='middle'>🖨️</text></svg>">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#000;color:#fff;padding-bottom:90px}
@@ -41,35 +47,35 @@ input{display:none}
 </head>
 <body>
 
-<div class="top"><h1>হোম</h1><div style="font-size:28px">🖨️ ⚙️</div></div>
+<div class="top"><h1>Home</h1><div style="font-size:28px">🖨️ ⚙️</div></div>
 
 <div class="printer">
 <div class="picon">🖨️</div>
-<div><h2>DCP-T430W</h2><p>192.168.68.72</p><span class="badge">● রেডি - ফ্রি</span></div>
+<div><h2>DCP-T430W</h2><p>192.168.68.72</p><span class="badge">● Ready - Free</span></div>
 <div style="margin-left:auto;font-size:22px">↗️</div>
 </div>
 
-<div class="find"><span>🔍 ওয়াইফাইতে প্রিন্টার খুঁজুন</span></div>
+<div class="find"><span>🔍 Find Printer on WiFi</span></div>
 <div class="dots">&lt; &nbsp; <b>●</b> ○ &nbsp; &gt;</div>
 
 <div class="grid">
 <div class="card" onclick="document.getElementById('doc').click()">
-<div class="icon blue">📄</div><h3>ডকুমেন্ট প্রিন্ট</h3>
+<div class="icon blue">📄</div><h3>Document Print</h3>
 </div>
 <div class="card" onclick="document.getElementById('photo').click()">
-<div class="icon orange">🖼️</div><h3>ছবি প্রিন্ট</h3>
+<div class="icon orange">🖼️</div><h3>Photo Print</h3>
 </div>
 </div>
 
 <div class="grid3">
 <div class="card2" onclick="openCam()">
-<div class="icon teal">📠</div><h4>স্ক্যান</h4>
+<div class="icon teal">📠</div><h4>Scan</h4>
 </div>
 <div class="card2" onclick="document.getElementById('copy').click()">
-<div class="icon purple">📄</div><h4>কপি</h4>
+<div class="icon purple">📄</div><h4>Copy</h4>
 </div>
-<div class="card2" onclick="alert('মেইনটেন্যান্স: কালি চেক, হেড ক্লিন')">
-<div class="icon yellow">🎨</div><h4>মেইনটেন্যান্স</h4>
+<div class="card2" onclick="alert('Maintenance: Check Ink, Head Clean')">
+<div class="icon yellow">🎨</div><h4>Maintenance</h4>
 </div>
 </div>
 
@@ -78,8 +84,8 @@ input{display:none}
 <input type="file" id="copy" accept="image/*">
 
 <div class="bottom">
-<div class="active"><span>🏠</span>হোম</div>
-<div onclick="alert('এখনো কোনো স্ক্যান হিস্টরি নাই')"><span>🕐📄</span>স্ক্যান হিস্টরি</div>
+<div class="active"><span>🏠</span>Home</div>
+<div onclick="alert('No scan history yet')"><span>🕐📄</span>Scan History</div>
 </div>
 
 <div id="cam">
@@ -87,16 +93,16 @@ input{display:none}
 <video id="video" autoplay playsinline></video>
 <div class="frame"></div>
 </div>
-<p style="text-align:center;padding:8px">ডকুমেন্টটি চারকোনার ভিতরে রাখুন</p>
-<button style="background:#00ffcc" onclick="takePhoto()">📸 ছবি তুলুন</button>
-<button style="background:#333;color:#fff" onclick="closeCam()">✖️ বন্ধ করুন</button>
+<p style="text-align:center;padding:8px">Place document inside the frame</p>
+<button style="background:#00ffcc" onclick="takePhoto()">📸 Take Photo</button>
+<button style="background:#333;color:#fff" onclick="closeCam()">✖️ Close</button>
 </div>
 
 <div id="result">
-<h2 style="text-align:center;margin-bottom:10px">ডকুমেন্ট স্ক্যান হয়ে গেছে ✅</h2>
+<h2 style="text-align:center;margin-bottom:10px">Document Scanned ✅</h2>
 <img id="scanImg">
-<button style="background:#00ffcc;padding:14px;border:none;border-radius:12px;font-weight:bold;margin-top:12px" onclick="alert('প্রিন্টারে পাঠানো হয়েছে: DCP-T430W')">🖨️ প্রিন্ট করুন</button>
-<button style="background:#333;color:#fff;padding:14px;border:none;border-radius:12px;margin-top:10px" onclick="document.getElementById('result').style.display='none'">⬅️ ফিরে যান</button>
+<button style="background:#00ffcc;padding:14px;border:none;border-radius:12px;font-weight:bold;margin-top:12px" onclick="alert('Sent to Printer: DCP-T430W')">🖨️ Print</button>
+<button style="background:#333;color:#fff;padding:14px;border:none;border-radius:12px;margin-top:10px" onclick="document.getElementById('result').style.display='none'">⬅️ Back</button>
 </div>
 
 <canvas id="canvas" style="display:none"></canvas>
@@ -108,7 +114,7 @@ document.getElementById('cam').style.display='flex';
 try{
 stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
 document.getElementById('video').srcObject=stream;
-}catch(e){alert('ক্যামেরা খুলছে না, অনুমতি দিন');document.getElementById('cam').style.display='none';}
+}catch(e){alert('Camera not opening, please allow permission');document.getElementById('cam').style.display='none';}
 }
 function closeCam(){
 document.getElementById('cam').style.display='none';
@@ -127,7 +133,7 @@ document.getElementById('result').style.display='flex';
 }
 ['doc','photo','copy'].forEach(id=>{
 document.getElementById(id).addEventListener('change',function(){
-if(this.files.length) alert('ফাইল সিলেক্ট হইছে: '+this.files[0].name);
+if(this.files.length) alert('File selected: '+this.files[0].name);
 });
 });
 </script>
